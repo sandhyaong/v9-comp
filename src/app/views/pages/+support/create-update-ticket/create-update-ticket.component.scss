@@ -1,0 +1,87 @@
+.kt-sc-faq-3 {
+  text-align: center;
+  padding: 3rem 0 0;
+}
+
+.kt-sc-faq-3 .kt-sc__title {
+  color: #48465b;
+  font-size: 2.2rem;
+  font-weight: 600;
+  margin-bottom: 1.2rem;
+}
+
+.kt-sc-faq-3 .kt-sc__subtitle {
+  font-size: 1.4rem;
+  color: #9392a0;
+  margin-bottom: 0.5rem;
+  font-weight: 400;
+}
+
+.kt-sc-feedback .kt-sc__bg svg {
+  width: 650px;
+  height: auto;
+}
+
+.kt_chat__tools a i {
+  margin-right: 1.1rem;
+  color: #cdd1e9;
+  font-size: 1.4rem;
+}
+
+
+
+.attach-image-container {
+  img {
+    border-radius: 8%;
+    width: 100%;
+    max-width: 100px;
+    height: 100px;
+    object-fit: cover;
+    margin-right: 20px;
+  }
+
+  .delete {
+    color: red;
+    right: 32%;
+    border-radius: 50%;
+    cursor: pointer;
+    text-align: center;
+    height: 30px;
+    width: 30px;
+    position: absolute;
+    background: #ffffff69;
+    padding: 10px;
+    line-height: 1;
+    font-size: 10px
+  }
+}
+
+.attach-file-container {
+
+  .attach-file {
+    border-bottom: 1px dashed #ebedf2;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+
+    img {
+      width: 32.5px;
+      height: 32.5px;
+      margin-right: 10px;
+    }
+  
+    a {
+      color: #595d6e !important;
+      font-size: 1rem !important;
+      font-weight: 500 !important;
+      padding-right: 1.25rem !important;
+      flex-grow: 1 !important;
+      transition: color 0.3s ease !important;
+    }
+    a:hover {
+      color: #5d78ff !important;
+      transition: color 0.3s ease !important;
+    }
+
+  }
+
+}

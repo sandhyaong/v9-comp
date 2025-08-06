@@ -1,0 +1,172 @@
+<div class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+  <div class="kt-portlet kt-portlet--mobile">
+    <div class="kt-portlet__body kt-portlet__body--fit" style="padding: 50px;">
+      <app-loading-spinner *ngIf="loadingMedia"></app-loading-spinner>
+      
+      <div class="row" *ngIf="!loadingMedia">
+        <div class="col-xl-12">
+          <div class="kt-section__body">
+      
+            <form [formGroup]="objectForm">
+      
+              <div class="kt-heading kt-heading--md">Main info</div>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Name <span *ngIf="validator('name')" style="color: red;">*</span></label>
+                    <input
+                      class="form-control" 
+                      type="text"
+                      formControlName="name"
+                      [ngClass]="'is-' + (objectForm.controls['name'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                      <small class="invalid-feedback" *ngIf="isControlHasError('name','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                      <small class="invalid-feedback" *ngIf="isControlHasError('name','maxlength')">
+                        {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 100
+                      </small>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label class="form-label">Media Type <span *ngIf="validator('type')" style="color: red;">*</span></label>
+                    <ng-select [multiple]="false" formControlName="type" style="width: 100%;">
+                      <ng-option [value]="option.value" *ngFor="let option of (mediaTypeEnum | enumOptionlist: true)">
+                        {{option.value}}
+                      </ng-option>
+                    </ng-select>
+                    <small *ngIf="objectForm.value.type == 'Image'">support: png, jpg, jpeg, gif</small>
+                    <small *ngIf="objectForm.value.type == 'Music'">support: wav, mp3, ogg</small>
+                    <small *ngIf="objectForm.value.type == 'Video'">support: mp4, webm, ogg</small>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <label class="form-label">Active</label>
+                    <div class="input-group">
+                      <span class="kt-switch">
+                        <label>
+                          <input type="checkbox" formControlName="isActive">
+                          <span></span>
+                        </label>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <label>Message</label>
+                    <ejs-richtexteditor id="iframeRTE" [(value)]="mediaDto.description" [toolbarSettings]="tools"></ejs-richtexteditor>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <label>Type of attachment <span *ngIf="validator('embeddedUrl')" style="color: red;">*</span></label>
+                    <div class="kt-radio-inline">
+                      <label class="kt-radio kt-radio--brand">
+                        <input type="radio" formControlName="embeddedUrl" [value]="true"> Embed URL
+                        <span></span>
+                      </label>
+                      <label class="kt-radio kt-radio--brand">
+                        <input type="radio" formControlName="embeddedUrl" [value]="false"> Upload files
+                        <span></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-12" *ngIf="objectForm.getRawValue().embeddedUrl">
+                  <div class="form-group">
+                    <label>URL <span *ngIf="validator('url')" style="color: red;">*</span></label>
+                    <input
+                      placeholder="http://www.xyz.com"
+                      class="form-control" 
+                      type="text"
+                      formControlName="url"
+                      [ngClass]="'is-' + (objectForm.controls['url'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                      <small>ex: http://www.xyz.com</small>
+                      <small class="invalid-feedback" *ngIf="isControlHasError('url','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                      <small class="invalid-feedback" *ngIf="isControlHasError('url','maxlength')">
+                        {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 400
+                      </small>
+                  </div>
+                </div>
+              </div>
+
+              <ng-container *ngIf="!objectForm.getRawValue().embeddedUrl">
+                <div class="kt-heading kt-heading--md">Media Attachments</div>
+                <div class="row">
+                  <div class="col-md-12">
+                
+                    <div class="custom-file">
+                      <input type="file" class="custom-file-input" id="customFile" multiple (change)="saveFilesToVariable($event)" [accept]="supported">
+                      <label class="custom-file-label selected" for="customFile"></label>
+                    </div>
+                
+                    <perfect-scrollbar style="max-height: 280px;" [config]="config">
+                      <div class="kt-widget4 mt-5">
+            
+                        <ng-container *ngFor="let file of mediaDto.mediaAttachmentDtos; let i = index">
+              
+                          <div class="kt-widget4__item" *ngIf="!file.isDeleted">
+              
+                            <div class="kt-widget4__pic kt-widget4__pic--pic">
+                              <img [src]="getIconForFileType(file.extensionFormat)" alt="">
+                            </div>
+                            <div class="kt-widget4__info">
+                              <a href="javascript:;" class="kt-widget4__username">{{ file.attachmentName }} </a>
+                              <p class="kt-widget4__text">
+                                {{ getReadableFileSize(file.attachmentSize) }}
+                              </p>
+                            </div>
+                            <a href="javascript:;" (click)="removeFile(file)" class="mr-4 btn btn-sm btn-label-brand btn-bold">Remove</a>
+                          </div>
+              
+                        </ng-container>
+            
+                      </div>
+                    </perfect-scrollbar>
+                    
+                  </div>
+                </div>
+              </ng-container>
+
+              <!--begin: Form Actions -->
+              <div class="kt-portlet__foot mt-3">
+                <div class="kt-form__actions pt-4">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <button [disabled]="loading" type="button" class="btn btn-brand"
+                        [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+                        (click)="submitForm()">
+                        <span *ngIf="!isUpdate">Add media</span>
+                        <span *ngIf="isUpdate">Update media</span>
+                      </button>&nbsp;
+                      <button [disabled]="loading" routerLink="/management/media" type="button"
+                        class="btn btn-secondary">
+                        {{ 'BUTTON.CANCEL' | translate }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!--end: Form Actions -->
+      
+            </form>
+      
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

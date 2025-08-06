@@ -1,0 +1,68 @@
+<div class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+  <div class="kt-portlet kt-portlet--mobile">
+    <div class="kt-portlet__body kt-portlet__body--fit" style="padding: 50px;">
+      <app-loading-spinner *ngIf="loadingDeliveryPolicy"></app-loading-spinner>
+      
+      <div class="row" *ngIf="!loadingDeliveryPolicy">
+        <div class="col-xl-12">
+          <div class="kt-section__body">
+      
+            <form [formGroup]="objectForm">
+      
+              <div class="kt-heading kt-heading--md">Main info</div>
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <label>Header <span *ngIf="validator('header')" style="color: red;">*</span></label>
+                    <input
+                      class="form-control" 
+                      type="text"
+                      formControlName="header"
+                      [ngClass]="'is-' + (objectForm.controls['header'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                      <small class="invalid-feedback" *ngIf="isControlHasError('header','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                      <small class="invalid-feedback" *ngIf="isControlHasError('header','maxlength')">
+                        {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 100
+                      </small>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <label>Description <span style="color: red;">*</span></label>
+                    <ejs-richtexteditor id="iframeRTE" [(value)]="deliveryPolicyDto.description" [toolbarSettings]="tools"></ejs-richtexteditor>
+                  </div>
+                </div>
+              </div>
+
+              <!--begin: Form Actions -->
+              <div class="kt-portlet__foot mt-3">
+                <div class="kt-form__actions pt-4">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <button [disabled]="loading" type="button" class="btn btn-brand"
+                        [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+                        (click)="submitForm()">
+                        <span *ngIf="!isUpdate">Add delivery policy</span>
+                        <span *ngIf="isUpdate">Update delivery policy</span>
+                      </button>&nbsp;
+                      <button [disabled]="loading" routerLink="/management/delivery-policies" type="button"
+                        class="btn btn-secondary">
+                        {{ 'BUTTON.CANCEL' | translate }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!--end: Form Actions -->
+      
+            </form>
+      
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,156 @@
+<div class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+  <div class="kt-portlet kt-portlet--mobile">
+    <div class="kt-portlet__body kt-portlet__body--fit" style="padding: 50px;">
+      <app-loading-spinner *ngIf="loadingEvent"></app-loading-spinner>
+
+      <div class="row" *ngIf="!loadingEvent">
+        <div class="col-xl-12">
+          <div class="kt-section__body">
+
+            <form [formGroup]="objectForm">
+
+              <div class="kt-heading kt-heading--md">Main info</div>
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <label class="form-label">Main Image</label>
+                    <div class="input-group">
+                      <div class="kt-avatar kt-avatar--outline">
+
+                        <img style="width: 100%;
+                        min-height: 200px !important;
+                        object-fit: contain;" #imageTag class="kt-avatar__holder"
+                          [src]="eventDto?.mainImagePath ? eventDto?.mainImagePath : 'assets/media/bg/450.jpg'">
+
+                        <label class="kt-avatar__upload" data-toggle="kt-tooltip" title=""
+                          data-original-title="Change avatar">
+                          <i class="fa fa-pen"></i>
+                          <input type="file" (change)="previewImage($event, imageTag)" name="profile_avatar"
+                            accept="image/*">
+                        </label>
+                        <span class="kt-avatar__cancel" data-toggle="kt-tooltip" title=""
+                          data-original-title="Cancel avatar">
+                          <i class="fa fa-times"></i>
+                        </span>
+
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Name <span *ngIf="validator('name')" style="color: red;">*</span></label>
+                    <input class="form-control" type="text" formControlName="name"
+                      [ngClass]="'is-' + (objectForm.controls['name'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                    <small class="invalid-feedback" *ngIf="isControlHasError('name','required')">
+                      {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                    </small>
+                    <small class="invalid-feedback" *ngIf="isControlHasError('name','maxlength')">
+                      {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 100
+                    </small>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label class="form-label">Event Category <span *ngIf="validator('eventCategoryId')"
+                        style="color: red;">*</span></label>
+                    <div class="input-group">
+                      <ng-select [multiple]="false" formControlName="eventCategoryId" style="width: 100%;">
+                        <ng-option *ngFor="let option of (eventCategories$ | async)" [value]="option.id">
+                          {{option.name}}
+                        </ng-option>
+
+                        <ng-template ng-footer-tmp>
+                          <button style="float: right; margin-bottom: 5px;"
+                            (click)="open(eventCategoryModal, {backdrop: 'static', keyboard: false})"
+                            class="btn btn-sm btn-secondary">+ Add New</button>
+                        </ng-template>
+
+                      </ng-select>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label class="form-label">Event Date <span *ngIf="validator('eventDate')"
+                        style="color: red;">*</span></label>
+                    <div class="input-group">
+                      <input class="form-control" [min]="minDate" [matDatepicker]="dp1" readonly formControlName="eventDate"
+                        [ngClass]="'is-' + (objectForm.controls['eventDate'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                      <div class="input-group-append">
+                        <span class="input-group-text" style="height: calc(1.5em + 1.3rem + 2px);">
+                          <mat-datepicker-toggle matSuffix [for]="dp1"></mat-datepicker-toggle>
+                          <mat-datepicker #dp1 disabled="false"></mat-datepicker>
+                        </span>
+                      </div>
+                    </div>
+                    <small class="invalid-feedback" *ngIf="isControlHasError('eventDate','required')">
+                      {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                    </small>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label class="form-label">Active</label>
+                    <div class="input-group">
+                      <span class="kt-switch">
+                        <label>
+                          <input type="checkbox" formControlName="isActive">
+                          <span></span>
+                        </label>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <label>Description</label>
+                    <ejs-richtexteditor 
+                      #imageRTE id="imageRTE"
+                      [(value)]="eventDto.description" 
+                      [toolbarSettings]="tools"
+                      (toolbarClick)="onToolbarClick($event, imageRTE)" 
+                      [insertImageSettings]="path"></ejs-richtexteditor>
+                  </div>
+                </div>
+              </div>
+
+              <!--begin: Form Actions -->
+              <div class="kt-portlet__foot mt-3">
+                <div class="kt-form__actions pt-4">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <button [disabled]="loading" type="button" class="btn btn-brand"
+                        [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+                        (click)="submitForm()">
+                        <span *ngIf="!isUpdate">Add event</span>
+                        <span *ngIf="isUpdate">Update event</span>
+                      </button>&nbsp;
+                      <button [disabled]="loading" routerLink="/management/events" type="button"
+                        class="btn btn-secondary">
+                        {{ 'BUTTON.CANCEL' | translate }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!--end: Form Actions -->
+
+            </form>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Create and update Modal template -->
+<ng-template #eventCategoryModal let-c="close" let-d="dismiss">
+  <kt-lookup-modal [lookupName]="'EventCategory'" (notify)="onEventCategoryNotify($event)"></kt-lookup-modal>
+</ng-template>

@@ -1,0 +1,17 @@
+<!-- begin:: Brand -->
+<div class="kt-aside__brand kt-grid__item" [ngClass]="htmlClassService.getClasses('brand', true)" id="kt_aside_brand">
+	<div class="kt-aside__brand-logo">
+		<a href="javascript:;" routerLink="/demo1">
+			<img alt="logo" *ngIf="headerLogo" style="max-width: 30px; max-height: 100px; display: block !important;" [attr.src]="headerLogo"/>
+			<ngx-avatar size="30" *ngIf="!headerLogo" name="{{headerName}}"></ngx-avatar>
+		</a>
+		<p *ngIf="!hideHeaderName" style="margin: auto; padding-left: 11px; font-size: larger; font-weight: 500;">{{ headerName || 'Carnival' | slice:0:15  }}</p>
+	</div>
+	<div class="kt-aside__brand-tools">
+		<button #toggle ktToggle [options]="toggleOptions" class="kt-aside__brand-aside-toggler kt-aside__brand-aside-toggler--left" id="kt_aside_toggler">
+			<span [inlineSVG]="'./assets/media/icons/svg/Navigation/Angle-double-left.svg'"></span>
+			<span [inlineSVG]="'./assets/media/icons/svg/Navigation/Angle-double-right.svg'"></span>
+		</button>
+	</div>
+</div>
+<!-- end:: Brand -->

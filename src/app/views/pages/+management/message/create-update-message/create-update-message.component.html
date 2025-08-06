@@ -1,0 +1,113 @@
+<div class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+  <div class="kt-portlet kt-portlet--mobile">
+    <div class="kt-portlet__body kt-portlet__body--fit" style="padding: 50px;">
+      <app-loading-spinner *ngIf="loadingMessage"></app-loading-spinner>
+      
+      <div class="row" *ngIf="!loadingMessage">
+        <div class="col-xl-12">
+          <div class="kt-section__body">
+      
+            <form [formGroup]="objectForm">
+      
+              <div class="kt-heading kt-heading--md">Main info</div>
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <label>Header <span *ngIf="validator('header')" style="color: red;">*</span></label>
+                    <input
+                      class="form-control" 
+                      type="text"
+                      formControlName="header"
+                      [ngClass]="'is-' + (objectForm.controls['header'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                      <small class="invalid-feedback" *ngIf="isControlHasError('header','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                      <small class="invalid-feedback" *ngIf="isControlHasError('header','maxlength')">
+                        {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 100
+                      </small>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <label>Description <span style="color: red;">*</span></label>
+                    <ejs-richtexteditor id="iframeRTE" [(value)]="messageDto.description" [toolbarSettings]="tools"></ejs-richtexteditor>
+                  </div>
+                </div>
+              </div>
+
+              <!--Customers-->
+              <div class="form-row">
+
+              <div class="col-md-12">
+                <div class="form-group">
+                  <label>The users who can see this message</label>
+                  <div class="kt-checkbox-list">
+                    <label class="kt-checkbox kt-checkbox--brand">
+                      <input type="checkbox" formControlName="toAllUsers" name="type"> 
+                      All active users can see this message
+                      <span></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-12" *ngIf="!objectForm.value.toAllUsers">
+                <div class="form-row">
+                  <label class="form-label">Users</label>
+
+                  <ng-select style="width: 100%;" [items]="users$ | async" [multiple]="true" bindLabel="name"
+                      bindValue="id" formControlName="userIds">
+          
+                    <ng-template ng-label-tmp let-item="item" let-clear="clear">
+                      <span class="ng-value-label">
+                        <img [src]="item.personalImagePath" *ngIf="item.personalImagePath" width="20px" height="20px">
+                        <ngx-avatar [style.display]="'inline-block'" size="20" *ngIf="!item.personalImagePath" name="{{item.name}}">
+                        </ngx-avatar>
+                        {{item.name}}
+                      </span>
+                      <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+                    </ng-template>
+          
+                    <ng-template ng-option-tmp let-item="item">
+                      <img [src]="item.personalImagePath" *ngIf="item.personalImagePath" width="20px" height="20px">
+                      <ngx-avatar [style.display]="'inline-block'" size="20" *ngIf="!item.personalImagePath" name="{{item.name}}"></ngx-avatar>
+                      {{item.name}}
+                    </ng-template>
+                  </ng-select>
+
+                </div>
+              </div>
+
+            </div>
+
+              <!--begin: Form Actions -->
+              <div class="kt-portlet__foot mt-3">
+                <div class="kt-form__actions pt-4">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <button [disabled]="loading" type="button" class="btn btn-brand"
+                        [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+                        (click)="submitForm()">
+                        <span *ngIf="!isUpdate">Add message</span>
+                        <span *ngIf="isUpdate">Update message</span>
+                      </button>&nbsp;
+                      <button [disabled]="loading" routerLink="/management/messages" type="button"
+                        class="btn btn-secondary">
+                        {{ 'BUTTON.CANCEL' | translate }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!--end: Form Actions -->
+      
+            </form>
+      
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

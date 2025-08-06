@@ -1,0 +1,203 @@
+<div class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+  <div class="kt-portlet kt-portlet--mobile">
+    <div class="kt-portlet__body kt-portlet__body--fit" style="padding: 50px;">
+      <app-loading-spinner *ngIf="loadingOrder"></app-loading-spinner>
+      
+      <div class="row" *ngIf="!loadingOrder">
+        <div class="col-xl-12">
+          <div class="kt-section__body">
+      
+            <form [formGroup]="objectForm">
+      
+              <div class="kt-heading kt-heading--md">Main info</div>
+              <!--forReveller-->
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <label>Type <span *ngIf="validator('forReveller')" style="color: red;">*</span></label>
+                    <div class="kt-radio-inline">
+                      <label class="kt-radio kt-radio--brand">
+                        <input type="radio" formControlName="forReveller" [value]="true"> Reveller
+                        <span></span>
+                      </label>
+                      <label class="kt-radio kt-radio--brand">
+                        <input type="radio" formControlName="forReveller" [value]="false"> Other
+                        <span></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!--Reveller-->
+              <div class="row" *ngIf="objectForm.value.forReveller">
+                <div class="col-md-8">
+                  <div class="form-group">
+                    <label>Reveller <span *ngIf="validator('revellerId')" style="color: red;">*</span></label>
+                    <div class="input-group">
+                      <ng-select [multiple]="false" formControlName="revellerId" style="width: 100%;">
+                        <ng-option *ngFor="let option of (revellers$ | async)" [value]="option.id">
+                          {{option.firstName +' '+ option.lastName +' | '+ option.referenceNumber}}
+                        </ng-option>
+                      </ng-select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!--Other-->
+              <div class="row" *ngIf="!objectForm.value.forReveller">
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label>Customer Name <span *ngIf="validator('name')" style="color: red;">*</span></label>
+                    <input
+                      class="form-control" 
+                      type="text"
+                      formControlName="name"
+                      [ngClass]="'is-' + (objectForm.controls['name'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                      <small class="invalid-feedback" *ngIf="isControlHasError('name','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                      <small class="invalid-feedback" *ngIf="isControlHasError('name','maxlength')">
+                        {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 100
+                      </small>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label>Customer Email <span *ngIf="validator('email')" style="color: red;">*</span></label>
+                    <input
+                      class="form-control" 
+                      type="text"
+                      formControlName="email"
+                      [ngClass]="'is-' + (objectForm.controls['email'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                      <small class="invalid-feedback" *ngIf="isControlHasError('email','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                      <small class="invalid-feedback" *ngIf="isControlHasError('email','maxlength')">
+                        {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 320
+                      </small>
+                      <small class="invalid-feedback" *ngIf="isControlHasError('email','email')">
+                          {{ 'VALIDATION.INVALID_EMAIL' | translate }}
+                      </small>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label>Customer Phone <span *ngIf="validator('phone')" style="color: red;">*</span></label>
+                    <input
+                      class="form-control" 
+                      type="text"
+                      formControlName="phone"
+                      [ngClass]="'is-' + (objectForm.controls['phone'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                      <small class="invalid-feedback" *ngIf="isControlHasError('phone','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                      <small class="invalid-feedback" *ngIf="isControlHasError('phone','maxlength')">
+                        {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 20
+                      </small>
+                  </div>
+                </div>
+              </div>
+              <!--complimentary-->
+              <div class="row" *ngIf="authService.roleMatch(['SuperAdmin', 'LocalAdmin', 'Manager'])">
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <label>Complimentary <span *ngIf="validator('complimentary')" style="color: red;">*</span></label>
+                    <div class="kt-radio-inline">
+                      <label class="kt-radio kt-radio--brand">
+                        <input type="radio" formControlName="complimentary" [value]="true"> Yes
+                        <span></span>
+                      </label>
+                      <label class="kt-radio kt-radio--brand">
+                        <input type="radio" formControlName="complimentary" [value]="false"> No
+                        <span></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!--Discount-->
+              <div class="kt-heading kt-heading--md mb-0" *ngIf="authService.roleMatch(['SuperAdmin', 'LocalAdmin', 'Manager'])">Discount</div>
+              <div class="row" *ngIf="authService.roleMatch(['SuperAdmin', 'LocalAdmin', 'Manager'])">
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <label></label>
+                    <div class="kt-checkbox-inline">
+                      <label class="kt-checkbox kt-checkbox--success">
+                        <input type="checkbox" formControlName="applyDiscount"> Apply Discount
+                        <span></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-3" *ngIf="objectForm.value.applyDiscount">
+                  <div class="form-group">
+                    <label>Discount Value <span *ngIf="validator('discount')" style="color: red;">*</span></label>
+                    <div class="input-group">
+                      <input 
+                        type="number"
+                        oninput="validity.valid||(value='');" step="0.001" min="0" 
+                        class="form-control" 
+                        placeholder=""
+                        formControlName="discount"
+                        [ngClass]="'is-' + (objectForm.controls['discount'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                        <div class="input-group-append"><span class="input-group-text">$</span></div>
+                      <small class="invalid-feedback" *ngIf="isControlHasError('discount','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-9" *ngIf="objectForm.value.applyDiscount">
+                  <div class="form-group">
+                    <label>Discount Reasone <span *ngIf="validator('discountReason')" style="color: red;">*</span></label>
+                    <textarea type="text" class="form-control"
+                      [ngClass]="'is-' + (objectForm.controls['discountReason'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')"
+                      placeholder="discount reason" formControlName="discountReason"></textarea>
+                    <small class="invalid-feedback" *ngIf="isControlHasError('discountReason','required')">
+                      {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                    </small>
+                  </div>
+                </div>
+              </div>
+              <!--Note-->
+              <div class="kt-heading kt-heading--md mb-2">Customer Note</div>
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <ejs-richtexteditor id="iframeRTE" [(value)]="orderDto.note" [toolbarSettings]="tools"></ejs-richtexteditor>
+                  </div>
+                </div>
+              </div>
+              <!--Product-->
+              <div class="kt-heading kt-heading--md">Attach Products to Order</div>
+              <kt-order-product [revellerId]="objectForm.value.revellerId"></kt-order-product>
+
+              <!--begin: Form Actions -->
+              <div class="kt-portlet__foot mt-3">
+                <div class="kt-form__actions pt-4">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <button [disabled]="loading" type="button" class="btn btn-brand" 
+                        [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+                        (click)="submitForm()">
+                        <span *ngIf="!isUpdate">Save and Continue</span>
+                        <span *ngIf="isUpdate">Update Order</span>
+                      </button>&nbsp;
+                      <button [disabled]="loading" routerLink="/operation/orders" type="button"
+                        class="btn btn-secondary">
+                        {{ 'BUTTON.CANCEL' | translate }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!--end: Form Actions -->
+      
+            </form>
+      
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

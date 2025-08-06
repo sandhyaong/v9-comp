@@ -1,0 +1,88 @@
+<div class="modal-header">
+  <h5 class="modal-title">
+    {{ isUpdate ? ('BUTTON.UPDATE_CITY' | translate) : ('BUTTON.ADD_CITY' | translate) }}
+  </h5>
+  <button type="button" class="close" aria-label="Close" (click)="modalService.dismissAll()">
+    <span aria-hidden="true">&times;</span>
+  </button>
+</div>
+<div class="modal-body modal-new">
+
+  <form [formGroup]="objectForm">
+
+
+    <div class="form-row">
+      <label class="form-label">{{ 'INPUT.COUNTRY' | translate }} <span *ngIf="validator('countryId')" style="color: red;">*</span></label>
+
+      <ng-select style="width: 100%;" [items]="(countries$ | async)" [multiple]="false" bindLabel="name"
+        bindValue="id" formControlName="countryId">
+
+        <ng-template ng-label-tmp let-item="item" let-clear="clear">
+          <span class="ng-value-label">
+            <img [src]="item.flag" *ngIf="item.flag" width="20px" height="20px">
+            <ngx-avatar [style.display]="'inline-block'" size="20" *ngIf="!item.flag" name="{{item.name}}">
+            </ngx-avatar>
+            {{item.name}}
+          </span>
+          <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+        </ng-template>
+
+        <ng-template ng-option-tmp let-item="item">
+          <img [src]="item.flag" *ngIf="item.flag" width="20px" height="20px">
+          <ngx-avatar [style.display]="'inline-block'" size="20" *ngIf="!item.flag" name="{{item.name}}"></ngx-avatar>
+          {{item.name}}
+        </ng-template>
+      </ng-select>
+
+      <small class="invalid-feedback" *ngIf="isControlHasError('countryId','required')">
+        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+      </small>
+    </div>
+
+    <div class="form-row mt-3">
+      <label class="form-label">{{ 'INPUT.CITY_NAME' | translate }} <span *ngIf="validator('name')" style="color: red;">*</span></label>
+      <input type="text" class="form-control"
+        [ngClass]="'is-' + (objectForm.controls['name'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')"
+        placeholder="{{ 'INPUT.CITY_NAME' | translate }}" formControlName="name">
+      <small class="invalid-feedback" *ngIf="isControlHasError('name','required')">
+        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+      </small>
+      <small class="invalid-feedback" *ngIf="isControlHasError('name','maxlength')">
+        {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 30
+      </small>
+    </div>
+
+    <div class="form-row mt-3">
+      <label class="form-label">{{ 'INPUT.CODE' | translate }} <span *ngIf="validator('code')" style="color: red;">*</span></label>
+      <input type="text" class="form-control"
+        [ngClass]="'is-' + (objectForm.controls['code'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')"
+        placeholder="{{ 'INPUT.CODE' | translate }}" formControlName="code">
+      <small class="invalid-feedback" *ngIf="isControlHasError('code','required')">
+        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+      </small>
+      <small class="invalid-feedback" *ngIf="isControlHasError('code','maxlength')">
+        {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 5
+      </small>
+    </div>
+
+    <div class="form-row mt-3">
+      <label class="form-label">{{ 'INPUT.DESCRIPTION' | translate }} <span *ngIf="validator('description')" style="color: red;">*</span></label>
+      <textarea type="text" class="form-control"
+        [ngClass]="'is-' + (objectForm.controls['description'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')"
+        placeholder="{{ 'INPUT.DESCRIPTION' | translate }}" formControlName="description"></textarea>
+      <small class="invalid-feedback" *ngIf="isControlHasError('description','required')">
+        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+      </small>
+    </div>
+
+
+  </form>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary"
+  (click)="modalService.dismissAll()">{{ 'BUTTON.CANCEL' | translate }}</button>
+  <button [disabled]="loading" type="button" class="btn btn-primary"
+    [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+    (click)="submitForm()">{{ isUpdate ? ('BUTTON.UPDATE_CITY' | translate) : ('BUTTON.ADD_CITY' | translate) }}
+  </button>
+</div>

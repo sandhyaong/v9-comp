@@ -1,0 +1,459 @@
+<div class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+
+  <div class="mb-4">
+    <mat-accordion>
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            Advanced Search
+          </mat-panel-title>
+          <mat-panel-description>
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+
+        <div class="form-group row">
+          <div class="col-lg-3">
+            <label>Potal Price:</label>
+            <input [(ngModel)]="filterDto.totalPrice" name="totalPrice" type="number" class="form-control form-control-sm"
+              placeholder="totalPrice">
+          </div>
+          <div class="col-lg-3">
+            <label>Type:</label>
+            <ng-select appendTo="body" [multiple]="false" [(ngModel)]="filterDto.forReveller" name="forReveller" style="width: 100%;">
+              <ng-option [value]="true">Reveller</ng-option>
+              <ng-option [value]="false">Other</ng-option>
+            </ng-select>
+          </div>
+          <div class="col-lg-3">
+            <label>Online Order:</label>
+            <ng-select appendTo="body" [multiple]="false" [(ngModel)]="filterDto.isOnlineOrder" name="isOnlineOrder" style="width: 100%;">
+              <ng-option [value]="true">True</ng-option>
+              <ng-option [value]="false">False</ng-option>
+            </ng-select>
+          </div>
+          <div class="col-md-3">
+            <div class="form-group">
+              <label>Carnival Period</label>
+              <div class="input-group">
+                <ng-select appendTo="body" [multiple]="false" [(ngModel)]="filterDto.carnivalPeriodId" name="carnivalPeriodId" style="width: 100%;">
+                  <ng-option *ngFor="let option of (carnivalPeriods$ | async)" [value]="option.id">
+                    {{option.name}} <span *ngIf="option.isDefault" style="color: green !important;">(Default)</span>
+                  </ng-option>
+                </ng-select>
+                <small>Leave it empty for active year</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="form-group">
+              <label>Status</label>
+              <div class="input-group">
+                <ng-select appendTo="body" [multiple]="false" [(ngModel)]="filterDto.orderStatusId" name="orderStatusId" style="width: 100%;">
+                  <ng-option *ngFor="let option of (orderStatusEnum |  enumOptionlist: true)" [value]="option.key">
+                    {{option.value}}
+                  </ng-option>
+                </ng-select>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-3">
+            <label>Fulfillment Status:</label>
+            <ng-select appendTo="body" [multiple]="false" [(ngModel)]="filterDto.fulfillmentStatus" name="fulfillmentStatus" style="width: 100%;">
+              <ng-option [value]="'InQueue'">In Queue</ng-option>
+              <ng-option [value]="'Fulfilled'">Fulfilled</ng-option>
+            </ng-select>
+          </div>
+          <div class="col-lg-3">
+            <label>Has Delivery Note:</label>
+            <ng-select appendTo="body" [multiple]="false" [(ngModel)]="filterDto.hasDeliveryNote" name="hasDeliveryNote" style="width: 100%;">
+              <ng-option [value]="true">Yes</ng-option>
+              <ng-option [value]="false">No</ng-option>
+            </ng-select>
+          </div>
+          <div class="col-lg-3">
+            <label>&nbsp;</label>
+            <div>
+              <button (click)="filter()" type="button" class="btn btn-sm btn-outline-brand btn-elevate">
+                <i class="flaticon-search"></i>
+                {{ 'BUTTON.SEARCH' | translate }}
+              </button>
+              <button (click)="clearFilter()" type="button" class="ml-2 btn btn-sm btn-secondary"><i
+                  class="fa fa-undo"></i>
+                {{ 'BUTTON.RESET' | translate }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </mat-expansion-panel>
+
+    </mat-accordion>
+  </div>
+
+  <div class="kt-portlet kt-portlet--mobile">
+    <div class="kt-portlet__body kt-portlet__body--fit">
+
+
+      <!-- begin:: Content Head -->
+      <div class="subheader">
+        <div class="left-section">
+          <h3 class="desc" *ngIf="selectedIds?.length == 0">{{ total }} {{ 'LABEL.TOTAL' | translate }}</h3>
+          <h3 class="desc" *ngIf="selectedIds?.length > 0">{{ selectedIds?.length }}
+            {{ 'LABEL.SELECTED' | translate }}: </h3>
+          <div *ngIf="selectedIds?.length == 0"
+            class="kt-input-icon kt-input-icon--right kt-subheader__search ml-5 search">
+            <input type="text" class="form-control form-control-sm" placeholder="{{ 'LABEL.SEARCH' | translate }}"
+              [(ngModel)]="filterDto.name" (keyup.enter)="filter()">
+            <span (click)="filter()" class="kt-input-icon__icon kt-input-icon__icon--right" style="line-height: 2.5;">
+              <i class="flaticon2-search-1"></i>
+            </span>
+          </div>
+          <div class="loading" *ngIf="loadingData">
+            <div class="kt-spinner kt-spinner--right kt-spinner--lg kt-spinner--dark"> </div>
+          </div>
+
+          <!-- <button class="ml-5 btn btn-sm btn-label-danger btn-bold btn-icon-h" *ngIf="selectedIds?.length > 0"
+            (click)="singleDeletion = false; open(deleteModal, {centered: true, size: 'sm', backdrop: 'static', keyboard: false});">
+            {{ 'BUTTON.DELETE_ALL' | translate }}
+          </button> -->
+        </div>
+        <div class="right-section">
+
+        </div>
+      </div>
+      <!-- end:: Content Head -->
+
+      <div class="kt-datatable kt-datatable--default kt-datatable--brand kt-datatable--loaded">
+        <table class="kt-datatable__table">
+
+          <thead class="kt-datatable__head">
+            <tr class="kt-datatable__row" style="left: 0px;">
+
+              <th class="kt-datatable__cell kt-datatable__cell--sort"
+                [ngClass]="filterDto?.SortProperty=='isOnlineOrder' ? 'kt-datatable__cell--sorted' : ''"
+                (click)="setSort('isOnlineOrder')">
+                <span style="width: 60px;">
+                  Type
+                  <i *ngIf="filterDto?.SortProperty=='isOnlineOrder'"
+                    [ngClass]="'flaticon2-arrow-' + (!filterDto?.IsAscending ? 'down' : 'up')"></i>
+                </span>
+              </th>
+
+              <th class="kt-datatable__cell kt-datatable__cell--sort">
+                <span style="width: 150px;">
+                  Order By
+                </span>
+              </th>
+
+              <th class="kt-datatable__cell kt-datatable__cell--sort">
+                <span style="width: 100px;">
+                  Created From
+                </span>
+              </th>
+
+              <th class="kt-datatable__cell kt-datatable__cell--sort">
+                <span style="width: 80px;">
+                  Total Price
+                </span>
+              </th>
+
+              <th class="kt-datatable__cell kt-datatable__cell--sort">
+                <span style="width: 80px;">
+                  Total Due
+                </span>
+              </th>
+
+              <th class="kt-datatable__cell kt-datatable__cell--sort">
+                <span style="width: 100px;">
+                  Status
+                </span>
+              </th>
+
+              <th class="kt-datatable__cell">
+                <span style="width: 80px;">{{ 'INPUT.ACTIONS' | translate }}</span>
+              </th>
+
+            </tr>
+          </thead>
+
+          <tbody class="kt-datatable__body">
+
+            <ng-container *ngIf="data; let res">
+              <ng-container *ngIf="res.length > 0; else emptyArr">
+
+                <ng-container
+                  *ngFor="let record of res | paginate: { id: 'server', itemsPerPage: perPage, currentPage: currentPage, totalItems: total }">
+                  <tr class="kt-datatable__row" style="left: 0px;">
+
+                    <td class="kt-datatable__cell">
+                      <span style="width: 60px;">
+                        <span class="kt-font-default">{{ record.forReveller ? 'Reveller' : 'Other' }}</span>
+                      </span>
+                    </td>
+
+                    <td class="kt-datatable__cell">
+                      <span style="width: 150px;">
+                        <span class="kt-font-default">{{ record.forReveller ? record.revellerFirstName +' '+ record.revellerLastName : record.name }}</span>
+                      </span>
+                    </td>
+
+                    <td class="kt-datatable__cell">
+                      <span style="width: 100px;">
+                        <span class="btn btn-bold btn-sm btn-font-sm btn-label-success"
+                          *ngIf="record.isOnlineOrder">Online</span>
+                        <span class="btn btn-bold btn-sm btn-font-sm btn-label-info"
+                          *ngIf="!record.isOnlineOrder">Admin Panel</span>
+                      </span>
+                    </td>
+
+                    <td class="kt-datatable__cell">
+                      <span style="width: 80px;">
+                        <span class="kt-font-default">{{ formatPrice(record.totalPrice) || '0' }}</span>
+                      </span>
+                    </td>
+
+                    <td class="kt-datatable__cell">
+                      <span style="width: 80px;">
+                        <span class="kt-font-default">{{ formatPrice(record.totalDue) || '0' }}</span>
+                      </span>
+                    </td>
+
+                    <td class="kt-datatable__cell">
+                      <span style="width: 100px;">
+                        <span class="kt-badge  kt-badge--{{ getOrderStatusClass(record.orderStatusId) }} kt-badge--inline kt-badge--pill">
+                          {{ orderStatusEnum[record.orderStatusId] | humanize}}
+                        </span>
+                      </span>
+                    </td>
+                    
+
+                    <td class="kt-datatable__cell">
+                      <span style="width: 80px; overflow: visible;">
+                        <div ngbDropdown [placement]="'bottom-right'" class="dropdown">
+                          <a ngbDropdownToggle href="javascript:;"
+                            class="dropdown-toggle btn btn-sm btn-clean btn-icon btn-icon-md">
+                            <i class="flaticon-more-1"></i>
+                          </a>
+                          <div ngbDropdownMenu class="dropdown-menu dropdown-menu-fit">
+                            <ul class="kt-nav">
+
+                              <li class="kt-nav__item">
+                                <a href="javascript:;" routerLink="/operation/orders/details/{{record.id}}"
+                                  class="kt-nav__link">
+                                  <i class="kt-nav__link-icon flaticon2-expand"></i>
+                                  <span class="kt-nav__link-text">Details</span>
+                                </a>
+                              </li>
+                              <li class="kt-nav__item" *ngIf="record.orderStatusId == orderStatusEnum.Complete && !record.fulfillmentStatus">
+                                <a href="javascript:;" (click)="newStatus = 'InQueue'; clickedRecordId = record.id; open(statusModal, {centered: true, size: 'sm', backdrop: 'static', keyboard: false});"
+                                  class="kt-nav__link">
+                                  <i class="kt-nav__link-icon flaticon-plus"></i>
+                                  <span class="kt-nav__link-text">Delivery Queue</span>
+                                </a>
+                              </li>
+                              <li class="kt-nav__item" *ngIf="record.orderStatusId == orderStatusEnum.Complete && (record.fulfillmentStatus == 'Fulfilled' || record.fulfillmentStatus == 'Signed')">
+                                <a href="javascript:;" (click)="clickedRecord = record; open(fileModal, {centered: true, backdrop: 'static', keyboard: false});"
+                                  class="kt-nav__link">
+                                  <i class="kt-nav__link-icon flaticon2-pen"></i>
+                                  <span class="kt-nav__link-text">Delivery Note</span>
+                                </a>
+                              </li>
+
+                              <li class="kt-nav__item" *ngIf="record.orderStatusId != orderStatusEnum.InComplete && !record.complimentary">
+                                <a href="javascript:;" class="kt-nav__link"
+                                  routerLink="/operation/receipt/{{record.id}}/order">
+                                  <i class="kt-nav__link-icon flaticon-download"></i>
+                                  <span class="kt-nav__link-text">Receipt</span>
+                                </a>
+                              </li>
+
+                              <li class="kt-nav__item" *ngIf="!record.complimentary">
+                                <a href="javascript:;" class="kt-nav__link"
+                                routerLink="/operation/orders/{{record.id}}/payments">
+                                  <i class="kt-nav__link-icon flaticon-price-tag"></i>
+                                  <span class="kt-nav__link-text">Payments</span>
+                                </a>
+                              </li>
+
+                              <ng-container *ngIf="authService.roleMatch(['SuperAdmin', 'LocalAdmin', 'Manager'])">
+                                <li class="kt-nav__item" *ngIf="record.orderStatusId == orderStatusEnum.InComplete || (record.complimentary && record.orderStatusId != orderStatusEnum.Canceled)">
+                                  <a href="javascript:;" class="kt-nav__link"
+                                    (click)="clickedRecordId = record.id; open(cancelModal, {centered: true, size: 'sm', backdrop: 'static', keyboard: false});">
+                                    <i class="kt-nav__link-icon flaticon-delete"></i>
+                                    <span class="kt-nav__link-text">Cancel</span>
+                                  </a>
+                                </li>
+                              </ng-container>
+
+                            </ul>
+                          </div>
+                        </div>
+
+                      </span>
+                    </td>
+
+                  </tr>
+                </ng-container>
+
+              </ng-container>
+
+              <ng-template #emptyArr>
+                <tr>
+                  <td style="padding: 20px;">{{'LABEL.NO_DATA' | translate }}</td>
+                </tr>
+              </ng-template>
+            </ng-container>
+
+          </tbody>
+
+        </table>
+
+        <!-- Pagination -->
+        <div class="card-body py-3" style="padding-left: 30px;" *ngIf="total && total > 0">
+
+          <div class="row">
+            <div class="col-sm text-sm-left text-center pt-3">
+              <span class="text-muted" *ngIf="total">{{ 'LABEL.PAGE' | translate }} {{ currentPage }}
+                {{ 'LABEL.OF' | translate }} {{ totalPages }}</span>
+            </div>
+            <div class="col-sm pt-3">
+              <ngb-pagination (pageChange)="getPage($event)" class="kt-pull-right" [collectionSize]="total"
+                [(page)]="currentPage" [maxSize]="5" [rotate]="true" [boundaryLinks]="true">
+              </ngb-pagination>
+            </div>
+          </div>
+
+        </div>
+        <!-- / Pagination -->
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Delete Modal template -->
+<ng-template #cancelModal let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title">Cancel Order</h4>
+    <button type="button" class="close" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body modal-new">
+    <p style="font-size: 14px;
+    font-weight: 400;">You can cancel your order only before it enters the payment phase.</p>
+    <p class="text-muted" style="font-size: 14px;
+    font-weight: 500;" >Are you sure you want to cancel this order? This can't be undone.</p>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-sm btn-secondary"
+      (click)="c('Close click')">Cancel</button>
+    <button type="button" class="btn btn-sm btn-danger" [disabled]="loading"
+      [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+      (click)="cancelOrder()">Cancel Order</button>
+  </div>
+</ng-template>
+
+
+<!-- Delete Modal template -->
+<ng-template #statusModal let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" *ngIf="newStatus == 'InQueue'">Queue the Order</h4>
+    <h4 class="modal-title" *ngIf="newStatus == 'Fulfilled'">Fulfill the Order</h4>
+    <button type="button" class="close" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body modal-new">
+
+    <p style="font-size: 14px; font-weight: 400;" *ngIf="newStatus == 'InQueue'">Move the order to the queue</p>
+    <p style="font-size: 14px; font-weight: 400;" *ngIf="newStatus == 'Fulfilled'">Fulfill the order</p>
+
+    <p class="text-muted" style="font-size: 14px; font-weight: 500;" *ngIf="newStatus == 'InQueue'">
+      Are you sure you want to queue this order? This action can be undone later.
+    </p>
+    <p class="text-muted" style="font-size: 14px; font-weight: 500;" *ngIf="newStatus == 'Fulfilled'">
+      Are you sure you want to fulfill this order? This action can't be undone.
+    </p>
+
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-sm btn-secondary"
+      (click)="c('Close click')">Cancel</button>
+    <button type="button" class="btn btn-sm btn-brand" [disabled]="loading"
+      [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+      (click)="changeOrderFulfillmentStatus()">
+        <span *ngIf="newStatus == 'InQueue'">Queue </span>
+        <span *ngIf="newStatus == 'Fulfilled'">Fulfill</span>
+      Order</button>
+  </div>
+</ng-template>
+
+
+<!-- Delete Modal template -->
+<ng-template #fileModal let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title">{{clickedRecord?.fulfillmentStatus == 'Fulfilled' ? 'Update delivery note' : 'Delivery note'}}</h4>
+    <button type="button" class="close" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body modal-new">
+
+    <div class="row">
+      <div class="col-md-12" *ngIf="clickedRecord?.fulfillmentStatus == 'Fulfilled'">
+        <label>Delivery Note</label>
+        <div class="custom-file">
+          <input type="file" class="custom-file-input" id="customFile" (change)="saveFilesToVariable($event)" accept="image/*, .docx,.doc,.pdf,.txt">
+          <label class="custom-file-label selected" for="customFile"></label>
+        </div>
+      </div>
+      <div class="col-md-12" style="padding-top: 25px;">
+
+        <!--Update-->
+        <div class="kt-widget4" *ngIf="clickedRecord?.deliveryNoteCopyUrl && !fileToUpload">
+          <div class="kt-widget4__item">
+            <div class="kt-widget4__pic kt-widget4__pic--pic">
+              <img [src]="getIconForFileType(getFileExtFromURL(clickedRecord?.deliveryNoteCopyUrl))" alt="">
+            </div>
+            <div class="kt-widget4__info">
+              <a href="javascript:;" class="kt-widget4__username">{{ getFileNameFromURL(clickedRecord?.deliveryNoteCopyUrl) }} </a>
+            </div>
+            <a href="javascript:;" (click)="reportService.DownloadFile(clickedRecord?.deliveryNoteCopyUrl)" class="mr-4 btn btn-sm btn-label-brand btn-bold">Download</a>
+          </div>
+        </div>
+
+        <!--New-->
+        <div class="kt-widget4" *ngIf="fileToUpload">
+          <div class="kt-widget4__item">
+
+            <div class="kt-widget4__pic kt-widget4__pic--pic">
+              <img [src]="getIconForFileType(getFileExtFromURL(fileToUpload.name))" alt="">
+            </div>
+            <div class="kt-widget4__info">
+              <a href="javascript:;" class="kt-widget4__username">{{ fileToUpload.name }} </a>
+              <p class="kt-widget4__text" *ngIf="fileToUpload">
+                {{ getReadableFileSize(fileToUpload.size) }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <p *ngIf="!clickedRecord?.deliveryNoteCopyUrl && !fileToUpload" class="pt-4">No file chosen</p>
+      </div>
+    </div>
+
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary"
+      (click)="c('Close click')">Cancel</button>
+
+    <button type="button" class="btn btn-success" *ngIf="clickedRecord?.fulfillmentStatus == 'Fulfilled'" [disabled]="loading"
+      [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+      (click)="updateDeliveryNote()">Update</button>
+
+  </div>
+</ng-template>

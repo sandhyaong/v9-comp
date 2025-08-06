@@ -1,0 +1,198 @@
+<div class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+  <div class="kt-portlet kt-portlet--mobile">
+    <div class="kt-portlet__body kt-portlet__body--fit" style="padding: 50px;">
+      <app-loading-spinner *ngIf="loadingPeriod"></app-loading-spinner>
+
+      <div class="row" *ngIf="!loadingPeriod">
+        <div class="col-xl-12">
+          <div class="kt-section__body">
+
+            <form [formGroup]="objectForm">
+
+              <div class="row">
+                <div class="col-md-12">
+
+                  <div class="form-group">
+                    <label>Theme type</label>
+                    <div class="kt-radio-inline">
+                      <label class="kt-radio kt-radio--info">
+                        <input type="radio" formControlName="isVideo" [value]="false"> Image
+                        <span></span>
+                      </label>
+                      <label class="kt-radio kt-radio--brand">
+                        <input type="radio" formControlName="isVideo" [value]="true"> Video
+                        <span></span>
+                      </label>
+                    </div>
+                    <small>support: {{ objectForm.value.isVideo ? 'mp4, webm, ogg' : 'png, jpg, jpeg, gif' }}</small>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">Theme</label>
+                    <div class="input-group">
+                      <div class="kt-avatar kt-avatar--outline">
+
+                        <ng-container *ngIf="objectForm.value.isVideo">
+
+                          <video #videoTag style="width: 100%; max-height: 250px;" class="video-fluid z-depth-1" autoplay
+                            loop controls muted>
+                            <source [src]="carnivalPeriodDto?.theme ? carnivalPeriodDto?.theme : ''" type="video/mp4" />
+                            <source [src]="carnivalPeriodDto?.theme ? carnivalPeriodDto?.theme : ''"
+                              type="video/webm" />
+                            <source [src]="carnivalPeriodDto?.theme ? carnivalPeriodDto?.theme : ''" type="video/ogg" />
+                          </video>
+
+                          <label class="kt-avatar__upload" data-toggle="kt-tooltip" title=""
+                            data-original-title="Change avatar">
+                            <i class="fa fa-pen"></i>
+                            <input type="file" (change)="previewImage($event, videoTag, true)" name="profile_avatar"
+                              accept=".mp4, .webm, .ogg">
+                          </label>
+                          <span class="kt-avatar__cancel" data-toggle="kt-tooltip" title=""
+                            data-original-title="Cancel avatar">
+                            <i class="fa fa-times"></i>
+                          </span>
+
+                        </ng-container>
+
+                        <ng-container *ngIf="!objectForm.value.isVideo">
+
+                          <img style="width: 100%;
+                                min-height: 200px !important;
+                                object-fit: contain;" #imageTag class="kt-avatar__holder"
+                            [src]="carnivalPeriodDto?.theme ? carnivalPeriodDto?.theme : 'assets/media/bg/450.jpg'">
+
+                          <label class="kt-avatar__upload" data-toggle="kt-tooltip" title=""
+                            data-original-title="Change avatar">
+                            <i class="fa fa-pen"></i>
+                            <input type="file" (change)="previewImage($event, imageTag, false)" name="profile_avatar"
+                              accept="image/*">
+                          </label>
+                          <span class="kt-avatar__cancel" data-toggle="kt-tooltip" title=""
+                            data-original-title="Cancel avatar">
+                            <i class="fa fa-times"></i>
+                          </span>
+
+                        </ng-container>
+
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Name <span *ngIf="validator('name')" style="color: red;">*</span></label>
+                    <input class="form-control" type="text" formControlName="name"
+                      [ngClass]="'is-' + (objectForm.controls['name'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                    <small class="invalid-feedback" *ngIf="isControlHasError('name','required')">
+                      {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                    </small>
+                    <small class="invalid-feedback" *ngIf="isControlHasError('name','maxlength')">
+                      {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 100
+                    </small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label class="form-label">Start Date <span *ngIf="validator('startDate')"
+                        style="color: red;">*</span></label>
+                    <div class="input-group">
+                      <input class="form-control" [min]="minDate" [matDatepicker]="dp1" readonly formControlName="startDate"
+                        [ngClass]="'is-' + (objectForm.controls['startDate'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                      <div class="input-group-append">
+                        <span class="input-group-text" style="height: calc(1.5em + 1.3rem + 2px);">
+                          <mat-datepicker-toggle matSuffix [for]="dp1"></mat-datepicker-toggle>
+                          <mat-datepicker #dp1 disabled="false"></mat-datepicker>
+                        </span>
+                      </div>
+                    </div>
+                    <small class="invalid-feedback" *ngIf="isControlHasError('startDate','required')">
+                      {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                    </small>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label class="form-label">End Date <span *ngIf="validator('endDate')"
+                        style="color: red;">*</span></label>
+                    <div class="input-group">
+                      <input class="form-control" [min]="minDate" [matDatepicker]="dp2" readonly formControlName="endDate"
+                        [ngClass]="'is-' + (objectForm.controls['endDate'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                      <div class="input-group-append">
+                        <span class="input-group-text" style="height: calc(1.5em + 1.3rem + 2px);">
+                          <mat-datepicker-toggle matSuffix [for]="dp2"></mat-datepicker-toggle>
+                          <mat-datepicker #dp2 disabled="false"></mat-datepicker>
+                        </span>
+                      </div>
+                    </div>
+                    <small class="invalid-feedback" *ngIf="isControlHasError('endDate','required')">
+                      {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                    </small>
+                  </div>
+                </div>
+
+              </div>
+
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <label>Description</label>
+                    <ejs-richtexteditor id="iframeRTE" [(value)]="carnivalPeriodDto.description"
+                      [toolbarSettings]="tools"></ejs-richtexteditor>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="form-label">Is Active</label>
+                  <div class="input-group">
+                    <span class="kt-switch">
+                      <label>
+                        <input type="checkbox" formControlName="isDefault">
+                        <span></span>
+                      </label>
+                    </span>
+                  </div>
+                  <small *ngIf="!isUpdate">Any other active carnival years will be disabled.</small>
+                </div>
+              </div>
+
+              <!--begin: Form Actions -->
+              <div class="kt-portlet__foot mt-3">
+                <div class="kt-form__actions pt-4">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <button [disabled]="loading" type="button" class="btn btn-brand"
+                        [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+                        (click)="submitForm()">
+                        <span *ngIf="!isUpdate">Add Carnival Period</span>
+                        <span *ngIf="isUpdate">Update Carnival Period</span>
+                      </button>&nbsp;
+                      <button [disabled]="loading" routerLink="/lookups/carnival-periods" type="button"
+                        class="btn btn-secondary">
+                        {{ 'BUTTON.CANCEL' | translate }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!--end: Form Actions -->
+
+            </form>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

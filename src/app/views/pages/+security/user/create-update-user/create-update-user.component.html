@@ -1,0 +1,54 @@
+<div class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+  <div class="kt-portlet kt-portlet--mobile">
+      <div class="kt-portlet__body kt-portlet__body--fit" style="padding: 50px;">
+
+          <div class="kt-grid__item kt-grid__item--fluid">
+
+            <!--begin: Form Wizard Form-->
+            <form class="kt-form" id="kt_apps_projects_add_form">
+
+              <!--begin: Form Wizard Step 1-->
+              <div class="kt-wizard-v1__content">
+                <div class="kt-section kt-section--first">
+                  <div class="kt-wizard-v1__form">
+
+                    <kt-user 
+                      [userId]="userId" 
+                      [isUpdate]="isUpdate"></kt-user>
+
+                  </div>
+                </div>
+              </div>
+              <!--end: Form Wizard Step 1-->
+
+              <!--begin: Form Actions -->
+              <div class="kt-portlet__foot"> 
+                <div class="kt-form__actions">
+                  <div class="row">
+                    <div class="col-xl-3"></div>
+                    <div class="col-xl-6">
+                      <button
+                        [disabled]="loading" 
+                        type="reset" 
+                        class="btn btn-brand" 
+                        [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+                        (click)="submitForm()">
+                        <span *ngIf="!isUpdate">{{'BUTTON.ADD_USER' | translate}}</span>
+                        <span *ngIf="isUpdate">{{'BUTTON.UPDATE_USER' | translate}}</span>
+                      </button>&nbsp;
+                      <button [disabled]="loading" routerLink="/security/users" type="button" class="btn btn-secondary">{{ 'BUTTON.CANCEL' | translate }}</button>
+                    </div>
+                    <div class="col-xl-3"></div>
+                  </div>
+                </div>
+              </div>
+              <!--end: Form Actions -->
+
+            </form>
+
+            <!--end: Form Wizard Form-->
+          </div>
+
+      </div>
+  </div>
+</div>

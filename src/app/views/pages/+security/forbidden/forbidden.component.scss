@@ -1,0 +1,50 @@
+@font-face {
+  font-family: 'neontubes';
+  src: url('https://bitbucket.org/kennethjensen/webfonts/raw/fc13c1cb430a0e9462da56fe3f421ff7af72db71/neontubes/neontubes-webfont.eot');
+  src: url('https://bitbucket.org/kennethjensen/webfonts/raw/fc13c1cb430a0e9462da56fe3f421ff7af72db71/neontubes/neontubes-webfont.eot?#iefix') format('embedded-opentype'),
+       url('https://bitbucket.org/kennethjensen/webfonts/raw/fc13c1cb430a0e9462da56fe3f421ff7af72db71/neontubes/neontubes-webfont.woff2') format('woff2'),
+       url('https://bitbucket.org/kennethjensen/webfonts/raw/fc13c1cb430a0e9462da56fe3f421ff7af72db71/neontubes/neontubes-webfont.woff') format('woff'),
+       url('https://bitbucket.org/kennethjensen/webfonts/raw/fc13c1cb430a0e9462da56fe3f421ff7af72db71/neontubes/neontubes-webfont.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+.body {
+  background-color: #f2f3f8;
+  margin: 0;
+  position: relative;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  font-family: "neontubes";
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.container .forbidden {
+  margin: 0;
+  color: #FFF3D6;
+  text-shadow: 0 0 80px #1e1e2d;
+  font-size: 150px;
+  animation: 2s 2s infinite flickering;
+}
+
+.container .txt {
+  margin: 0;
+  font-size: 60px;
+}
+
+@keyframes flickering {
+  0%, 11%, 22%, 28%, 60%, 79%, 90%, 100% {
+    color: #FFF3D6;
+    text-shadow: 0 0 80px #FBBF34;
+  }
+  
+  9%, 34%, 53%, 85% {
+    color: #B2AA89;
+    text-shadow: 0 0 10px #FBBF34;
+  }
+}

@@ -1,0 +1,68 @@
+<!-- begin:: Content Head -->
+<div class="kt-subheader kt-grid__item" [ngClass]="{'kt-container--clear': clear}" [hidden]="subheaderService.disabled$ | async" id="kt_subheader">
+	<div class="kt-container" [ngClass]="{'kt-container--fluid': fluid}">
+		
+		<div class="kt-subheader__main">
+			<h3 *ngIf="title" class="kt-subheader__title">{{title}}</h3>
+
+			<span *ngIf="objectDetails?.name" class="kt-subheader__separator kt-subheader__separator--v"></span>
+			<h4 *ngIf="objectDetails && objectDetails.name" class="kt-subheader__desc">
+				<img *ngIf="objectDetails && objectDetails.logo" alt="photo" [src]="objectDetails.logo">
+				<!-- <ngx-avatar [style.display]="'inline-block'" size="20" *ngIf="objectDetails && !objectDetails.logo" name="{{objectDetails.name}}"></ngx-avatar>  -->
+				{{objectDetails.name}}
+			</h4>
+
+		</div>
+		
+		<div class="kt-subheader__toolbar">
+			<div class="kt-subheader__wrapper">
+				
+				<ng-container *ngIf="addBtnUrl">
+					<a href="javascript:;" *ngxPermissionsOnly="addBtnPermission" [routerLink]="addBtnUrl" class="btn btn-label-primary btn-bold btn-sm btn-icon-h kt-margin-l-10">
+						{{ 'BUTTON.ADD_NEW' | translate }}
+					</a>
+				</ng-container>
+
+				<ng-container *ngIf="buttons?.importPage">
+					<a href="javascript:;" *ngxPermissionsOnly="buttons.importPermission"  [routerLink]="buttons.importPage" class="btn btn-label-success btn-bold" [placement]="'bottom-right'" ngbTooltip="Import from excel">
+						Import
+					</a>
+				</ng-container>
+
+				<ng-container *ngIf="buttons?.exportPermission?.length > 0">
+					<div ngbDropdown *ngxPermissionsOnly="buttons.exportPermission" class="dropdown dropdown-inline" [placement]="'bottom-right'" ngbTooltip="Export options">
+						<a ngbDropdownToggle href="javascript:;" class="btn btn-label-warning btn-bold">
+							Export
+						</a>
+						<div ngbDropdownMenu class="dropdown-menu dropdown-menu-fit dropdown-menu-md">
+							<!--begin::Nav-->
+							<ul class="kt-nav">
+								<li class="kt-nav__head">
+									Export Options:
+									<!-- <i class="flaticon2-correct kt-font-warning" data-placement="left" ngbTooltip="Click to learn more..."></i> -->
+								</li>
+								<li class="kt-nav__separator"></li>
+								<li class="kt-nav__item">
+									<a href="javascript:;" class="kt-nav__link" (click)="export(true)">
+										<i class="kt-nav__link-icon flaticon2-drop"></i>
+										<span class="kt-nav__link-text">Export All</span>
+									</a>
+								</li>
+								<li class="kt-nav__item">
+									<a href="javascript:;" class="kt-nav__link" (click)="export(false)">
+										<i class="kt-nav__link-icon flaticon2-rocket-1"></i>
+										<span class="kt-nav__link-text">Export Filtered</span>
+									</a>
+								</li>
+							</ul>
+							<!--end::Nav-->
+						</div>
+					</div>
+				</ng-container>
+
+			</div>
+		</div>
+
+	</div>
+</div>
+<!-- end:: Content Head -->

@@ -1,0 +1,27 @@
+.block {
+  box-shadow: inset -1px 0 #e3e8ee;
+  padding: 10px;
+  padding-left: 35px;
+  .key {
+    font-size: 13px;
+    color: #697386;
+  }
+  .value {
+    font-size: 12px;
+    color: black;
+    padding-top: 10px;
+  }
+}
+
+.row-block {
+  padding: 20px;
+  [class*='col-'] {
+    padding-bottom: 9px;
+  }
+  [class*='col-'].key {
+    font-weight: 600;
+  }
+  [class*='col-'].value {
+    font-weight: 400;
+  }
+}

@@ -1,0 +1,357 @@
+<app-loading-spinner *ngIf="loadingOrder"></app-loading-spinner>
+
+
+<div *ngIf="!loadingOrder" class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+
+  <div class="kt-portlet">
+    <div class="kt-portlet__body">
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="info">
+            <span class="info-title">Order Status: </span>
+            <span class="info-value">
+              <span class="kt-badge  kt-badge--{{ getOrderStatusClass(orderDto.orderStatusId) }} kt-badge--inline kt-badge--pill">
+                {{ orderStatusEnum[orderDto.orderStatusId] }}
+              </span>
+            </span>
+          </div>
+          <div class="info">
+            <span class="info-title">Is Online Order: </span>
+            <span class="info-value">
+              {{ isOnlineOrder ? 'Yes' : 'No' }}
+            </span>
+          </div>
+          <div class="info">
+            <span class="info-title">Order Date: </span>
+            <span class="info-value">{{ formatDateTime(orderDto.createdOn) }}</span>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="info">
+            <span class="info-title">Type: </span>
+            <span class="info-value">
+              {{ orderDto.forReveller ? 'Reveller' : 'Other' }}
+            </span>
+          </div>
+          <div class="info">
+            <span class="info-title">{{ orderDto.forReveller ? 'Reveller' : 'Name' }}: </span>
+            <span class="info-value">
+              {{ orderDto.forReveller ? orderDto.revellerFirstName +' '+ orderDto.revellerLastName : orderDto.name }}
+            </span>
+          </div>
+          <div class="info">
+            <span class="info-title">Order Price: </span>
+            <span class="info-value">{{ formatPrice(orderDto.totalPrice) }}</span>
+          </div>
+          <div class="info">
+            <span class="info-title">Balance: </span>
+            <span class="info-value">{{ formatPrice(orderDto.totalDue) }}</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="kt-portlet kt-portlet--mobile">
+    <div class="kt-portlet__body kt-portlet__body--fit">
+
+
+      <!-- begin:: Content Head -->
+      <div class="subheader">
+        <div class="left-section">
+          <h3 class="desc" *ngIf="selectedIds?.length == 0">{{ total }} {{ 'LABEL.TOTAL' | translate }}</h3>
+          <h3 class="desc" *ngIf="selectedIds?.length > 0">{{ selectedIds?.length }}
+            {{ 'LABEL.SELECTED' | translate }}: </h3>
+          <div *ngIf="selectedIds?.length == 0"
+            class="kt-input-icon kt-input-icon--right kt-subheader__search ml-5 search">
+            <input type="text" class="form-control form-control-sm" placeholder="{{ 'LABEL.SEARCH' | translate }}"
+              [(ngModel)]="filterDto.name" (keyup.enter)="filter()">
+            <span (click)="filter()" class="kt-input-icon__icon kt-input-icon__icon--right" style="line-height: 2.5;">
+              <i class="flaticon2-search-1"></i>
+            </span>
+          </div>
+          <div class="loading" *ngIf="loadingData">
+            <div class="kt-spinner kt-spinner--right kt-spinner--lg kt-spinner--dark"> </div>
+          </div>
+        </div>
+        <div class="right-section">
+
+        </div>
+      </div>
+      <!-- end:: Content Head -->
+
+      <div class="kt-datatable kt-datatable--default kt-datatable--brand kt-datatable--loaded">
+        <table class="kt-datatable__table">
+
+          <thead class="kt-datatable__head">
+            <tr class="kt-datatable__row" style="left: 0px;">
+
+              <th class="kt-datatable__cell kt-datatable__cell--sort">
+                <span style="width: 150px;">
+                  Payment Date
+                </span>
+              </th>
+
+              <th class="kt-datatable__cell kt-datatable__cell--sort">
+                <span style="width: 100px;">
+                  Total Due
+                </span>
+              </th>
+
+              <th class="kt-datatable__cell kt-datatable__cell--sort">
+                <span style="width: 100px;">
+                  Total Paid
+                </span>
+              </th>
+
+              <th class="kt-datatable__cell kt-datatable__cell--sort">
+                <span style="width: 100px;">
+                  Balance
+                </span>
+              </th>
+
+              <th class="kt-datatable__cell kt-datatable__cell--sort">
+                <span style="width: 150px;">
+                  Paid With
+                </span>
+              </th>
+
+              <th class="kt-datatable__cell kt-datatable__cell--sort">
+                <span style="width: 100px;">
+                  Amount
+                </span>
+              </th>
+
+              <th class="kt-datatable__cell">
+                <span style="width: 80px;">{{ 'INPUT.ACTIONS' | translate }}</span>
+              </th>
+
+            </tr>
+          </thead>
+
+          <tbody class="kt-datatable__body">
+
+            <ng-container *ngIf="orderDto.orderStatusId != orderStatusEnum.Canceled && orderDto.totalDue > 0 && !orderDto.complimentary">
+              <tr class="kt-datatable__row" style="left: 0px; background: aliceblue;">
+
+                <td class="kt-datatable__cell">
+                  <span style="width: 150px;">
+                    <span class="kt-font-default">-</span>
+                  </span>
+                </td>
+
+                <td class="kt-datatable__cell">
+                  <span style="width: 100px;">
+                    <span class="kt-font-default">-</span>
+                  </span>
+                </td>
+                <td class="kt-datatable__cell">
+                  <span style="width: 100px;">
+                    <span class="kt-font-default">-</span>
+                  </span>
+                </td>
+                <td class="kt-datatable__cell">
+                  <span style="width: 100px;">
+                    <span class="kt-font-default">-</span>
+                  </span>
+                </td>
+                <td class="kt-datatable__cell">
+                  <span style="width: 150px;">
+                    <ng-select class="custom" appendTo="body" [multiple]="false" [(ngModel)]="paymentTypeId" name="paymentTypeId" style="width: 100%;">
+                      <ng-container *ngFor="let option of (paymentTypeEnum |  enumOptionlist: true)">
+                        <ng-option [value]="option.key" *ngIf="option.key != paymentTypeEnum.Refund && option.key != paymentTypeEnum.Reverse">
+                          {{option.value | humanize}}
+                        </ng-option>
+                      </ng-container>
+                    </ng-select>
+                  </span>
+                </td>
+                <td class="kt-datatable__cell">
+                  <span style="width: 100px;">
+                    <input
+                      [(ngModel)]="paymentAmount" name="paymentAmount" 
+                      type="number" 
+                      class="form-control form-control-sm" 
+                      oninput="validity.valid||(value='');" step="0.001" min="0" >
+                  </span>
+                </td>
+
+                <td class="kt-datatable__cell">
+                  <span style="width: 80px; overflow: visible;">
+                    <button
+                      style="width: 100%;"
+                      [disabled]="loading"
+                      [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--sm kt-spinner--light': loading}" 
+                      (click)="addPayment()" class="btn btn-brand btn-sm">+ Add</button
+                      >
+                  </span>
+                </td>
+
+              </tr>
+            </ng-container>
+
+            <ng-container *ngIf="data; let res">
+              <ng-container *ngIf="res.length > 0; else emptyArr">
+
+                <ng-container
+                  *ngFor="let record of res | paginate: { id: 'server', itemsPerPage: perPage, currentPage: currentPage, totalItems: total }">
+                  <tr class="kt-datatable__row" style="left: 0px;">
+
+                    <td class="kt-datatable__cell">
+                      <span style="width: 150px;">
+                        <span class="kt-font-default">{{ formatDate(record.createdOn) }}</span>
+                      </span>
+                    </td>
+
+                    <td class="kt-datatable__cell">
+                      <span style="width: 100px;">
+                        <span class="kt-font-default">{{ formatPrice(record.totalDue) || '0' }}</span>
+                      </span>
+                    </td>
+                    <td class="kt-datatable__cell">
+                      <span style="width: 100px;">
+                        <span class="kt-font-default">{{ formatPrice(record.totalPaid) || '0' }}</span>
+                      </span>
+                    </td>
+                    <td class="kt-datatable__cell">
+                      <span style="width: 100px;">
+                        <span class="kt-font-default">{{ formatPrice(record.balance) || '0'}}</span>
+                      </span>
+                    </td>
+                    <td class="kt-datatable__cell">
+                      <span style="width: 150px;">
+                        <ng-container *ngIf="record.paymentTypeId == paymentTypeEnum.Refund || record.paymentTypeId == paymentTypeEnum.Reverse">
+                          <span class="kt-badge kt-badge--danger kt-badge--dot">
+                          </span>&nbsp;
+                          <span class="kt-font-bold kt-font-danger">{{ paymentTypeEnum[record.paymentTypeId] | humanize }}</span>
+                        </ng-container>
+
+                        <ng-container *ngIf="record.paymentTypeId != paymentTypeEnum.Refund && record.paymentTypeId != paymentTypeEnum.Reverse">
+                          <span class="kt-badge kt-badge--success kt-badge--dot">
+                          </span>&nbsp;
+                          <span class="kt-font-bold kt-font-success">{{ paymentTypeEnum[record.paymentTypeId] | humanize }}</span>
+                        </ng-container>
+                      </span>
+                    </td>
+                    <td class="kt-datatable__cell">
+                      <span style="width: 100px;">
+                        <span class="kt-font-default">{{ formatPrice(record.amount) || '0' }}</span>
+                      </span>
+                    </td>
+
+                    <td class="kt-datatable__cell">
+                      <span style="width: 80px; overflow: visible;">
+                        <div ngbDropdown [placement]="'bottom-right'" class="dropdown">
+                          <a ngbDropdownToggle href="javascript:;"
+                            class="dropdown-toggle btn btn-sm btn-clean btn-icon btn-icon-md">
+                            <i class="flaticon-more-1"></i>
+                          </a>
+                          <div ngbDropdownMenu class="dropdown-menu dropdown-menu-fit">
+                            <ul class="kt-nav">
+
+                              <li class="kt-nav__item">
+                                <a href="javascript:;" class="kt-nav__link"
+                                routerLink="/operation/receipt/{{record.id}}/payment">
+                                <i class="kt-nav__link-icon flaticon-download"></i>
+                                <span class="kt-nav__link-text">Receipt</span>
+                                </a>
+                              </li>
+
+                              <ng-container *ngIf="record.paymentTypeId != paymentTypeEnum.Refund && record.paymentTypeId != paymentTypeEnum.Reverse">
+                                <li class="kt-nav__item">
+                                  <a href="javascript:;" class="kt-nav__link"
+                                    (click)="openRefundModal(record, 'refund'); open(refundModal, {centered: true, size: 'sm', backdrop: 'static', keyboard: false});">
+                                    <i class="kt-nav__link-icon flaticon-price-tag"></i>
+                                    <span class="kt-nav__link-text">Refund</span>
+                                  </a>
+                                </li>
+                                <li class="kt-nav__item">
+                                  <a href="javascript:;" class="kt-nav__link"
+                                    (click)="openRefundModal(record, 'reverse'); open(refundModal, {centered: true, size: 'sm', backdrop: 'static', keyboard: false});">
+                                    <i class="kt-nav__link-icon flaticon-price-tag"></i>
+                                    <span class="kt-nav__link-text">Reverse</span>
+                                  </a>
+                                </li>
+                              </ng-container>
+
+                            </ul>
+                          </div>
+                        </div>
+                      </span>
+                    </td>
+
+                  </tr>
+                </ng-container>
+
+              </ng-container>
+
+              <ng-template #emptyArr>
+                <tr>
+                  <td style="padding: 20px;">{{'LABEL.NO_DATA' | translate }}</td>
+                </tr>
+              </ng-template>
+            </ng-container>
+
+          </tbody>
+
+        </table>
+
+        <!-- Pagination -->
+        <div class="card-body py-3" style="padding-left: 30px;" *ngIf="total && total > 0">
+
+          <div class="row">
+            <div class="col-sm text-sm-left text-center pt-3">
+              <span class="text-muted" *ngIf="total">{{ 'LABEL.PAGE' | translate }} {{ currentPage }}
+                {{ 'LABEL.OF' | translate }} {{ totalPages }}</span>
+            </div>
+            <div class="col-sm pt-3">
+              <ngb-pagination (pageChange)="getPage($event)" class="kt-pull-right" [collectionSize]="total"
+                [(page)]="currentPage" [maxSize]="5" [rotate]="true" [boundaryLinks]="true">
+              </ngb-pagination>
+            </div>
+          </div>
+
+        </div>
+        <!-- / Pagination -->
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Refund Modal template -->
+<ng-template #refundModal let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title">{{ paymentTypeEnum[paymentTypeId_r] }} Payment</h4>
+    <button type="button" class="close" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body modal-new">
+    <p style="font-size: 14px;
+    font-weight: 400;">{{ paymentTypeEnum[paymentTypeId_r] }} the purchase amount</p>
+    <p class="text-muted" style="font-size: 14px; font-weight: 500;" >Amount must be less than or equal payment amount 
+      <small style="color: red; font-size: larger; font-weight: 500;">{{formatPrice(clickedRecord.amount)}}</small>
+    </p>
+    
+    <input
+      [(ngModel)]="paymentAmount_r" name="paymentAmount_r" 
+      type="number"
+      placeholder="refund amount" 
+      class="form-control form-control-sm" 
+      oninput="validity.valid||(value='');" step="0.001" min="0" >
+
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-sm btn-secondary"
+      (click)="c('Close click')">Cancel</button>
+    <button type="button" class="btn btn-sm btn-danger" [disabled]="loading"
+      [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+      (click)="refundPayment()">{{ paymentTypeEnum[paymentTypeId_r] }} Order</button>
+  </div>
+</ng-template>

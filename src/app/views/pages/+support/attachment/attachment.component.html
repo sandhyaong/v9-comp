@@ -1,0 +1,23 @@
+<perfect-scrollbar style="max-height: 280px;">
+  <div class="kt-widget4 mt-5">
+
+  <ng-container *ngFor="let file of attchments; let i = index">
+
+    <div class="kt-widget4__item" *ngIf="!file.isDeleted">
+
+      <div class="kt-widget4__pic kt-widget4__pic--pic">
+        <img [src]="getIconForFileType(file.extensionFormat)" alt="">
+      </div>
+      <div class="kt-widget4__info">
+        <a href="javascript:;" class="kt-widget4__username">{{ file.attachmentName }} </a>
+        <p class="kt-widget4__text">
+          {{ getReadableFileSize(file.attachmentSize) }}
+        </p>
+      </div>
+      <a href="javascript:;" (click)="reportService.DownloadFile(file.attachmentUrl)" class="btn btn-sm btn-label-brand btn-bold">Download</a>
+    </div>
+
+  </ng-container>
+
+</div>
+</perfect-scrollbar>

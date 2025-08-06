@@ -1,0 +1,19 @@
+// import login css
+@import "../../../../assets/css/demo1/pages/login/login-3.css";
+
+kt-auth, .kt-login {
+	height: 100%;
+
+	.mat-form-field {
+		width: 100%;
+	}
+
+	// add extra right padding when displaying spinner in button
+	.kt-spinner {
+		padding-right: 3rem !important;
+	}
+
+	.kt-grid__item.kt-grid__item--fluid.kt-grid.kt-grid--hor {
+		height: 100vh !important;
+	}
+}

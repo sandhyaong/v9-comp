@@ -1,0 +1,165 @@
+<div class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+  <div class="kt-portlet kt-portlet--mobile">
+    <div class="kt-portlet__body kt-portlet__body--fit" style="padding: 50px;">
+      <app-loading-spinner *ngIf="loadingVendor"></app-loading-spinner>
+      
+      <div class="row" *ngIf="!loadingVendor">
+        <div class="col-xl-12">
+          <div class="kt-section__body">
+      
+            <form [formGroup]="objectForm">
+      
+              <div class="row">
+
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Country <span *ngIf="validator('countryId')" style="color: red;">*</span></label>
+                    <ng-select style="width: 100%;" [items]="(countries$ | async)" [multiple]="false" bindLabel="name"
+                      bindValue="id" formControlName="countryId">
+        
+                      <ng-option value="">
+                        --All--
+                      </ng-option>
+        
+                      <ng-template ng-label-tmp let-item="item" let-clear="clear">
+                        <span class="ng-value-label">
+                          <img [src]="item.flag" *ngIf="item.flag" width="20px" height="20px">
+                          <ngx-avatar size="20" *ngIf="!item.flag" name="{{item.name}}"></ngx-avatar>
+                          {{item.name}}
+                        </span>
+                        <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+                      </ng-template>
+        
+                      <ng-template ng-option-tmp let-item="item">
+                        <img [src]="item.flag" *ngIf="item.flag" width="20px" height="20px">
+                        <ngx-avatar size="20" *ngIf="!item.flag" name="{{item.name}}"></ngx-avatar>
+                        {{item.name}}
+                      </ng-template>
+                    </ng-select>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>City</label>
+                    <div class="input-group">
+                      <ng-select [multiple]="false" formControlName="cityId" style="width: 100%;">
+                        <ng-option *ngFor="let option of (cities$ | async)" [value]="option.id">
+                          {{option.name}}
+                        </ng-option>
+
+                        <ng-template ng-footer-tmp>
+                          <button style="float: right; margin-bottom: 5px;" 
+                          (click)="open(cityModal, {backdrop: 'static', keyboard: false})" class="btn btn-sm btn-secondary">+ Add New</button>
+                        </ng-template>
+
+                      </ng-select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>State <span *ngIf="validator('state')" style="color: red;">*</span></label>
+                    <input
+                      class="form-control" 
+                      type="text"
+                      formControlName="state"
+                      [ngClass]="'is-' + (objectForm.controls['state'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                      <small class="invalid-feedback" *ngIf="isControlHasError('state','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                      <small class="invalid-feedback" *ngIf="isControlHasError('state','maxlength')">
+                        {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 100
+                      </small>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Company <span *ngIf="validator('companyName')" style="color: red;">*</span></label>
+                    <input
+                      class="form-control" 
+                      type="text"
+                      formControlName="companyName"
+                      [ngClass]="'is-' + (objectForm.controls['companyName'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                      <small class="invalid-feedback" *ngIf="isControlHasError('companyName','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                      <small class="invalid-feedback" *ngIf="isControlHasError('companyName','maxlength')">
+                        {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 100
+                      </small>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Address Line 1 <span *ngIf="validator('addressLine1')" style="color: red;">*</span></label>
+                    <input
+                      class="form-control" 
+                      type="text"
+                      formControlName="addressLine1"
+                      [ngClass]="'is-' + (objectForm.controls['addressLine1'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                      <small class="invalid-feedback" *ngIf="isControlHasError('addressLine1','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                      <small class="invalid-feedback" *ngIf="isControlHasError('addressLine1','maxlength')">
+                        {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 100
+                      </small>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Address Line 2 <span *ngIf="validator('addressLine2')" style="color: red;">*</span></label>
+                    <input
+                      class="form-control" 
+                      type="text"
+                      formControlName="addressLine2"
+                      [ngClass]="'is-' + (objectForm.controls['addressLine2'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                      <small class="invalid-feedback" *ngIf="isControlHasError('addressLine2','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                      <small class="invalid-feedback" *ngIf="isControlHasError('addressLine2','maxlength')">
+                        {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 100
+                      </small>
+                  </div>
+                </div>
+
+              </div>
+
+              <!--begin: Form Actions -->
+              <div class="kt-portlet__foot mt-3">
+                <div class="kt-form__actions pt-4">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <button [disabled]="loading" type="button" class="btn btn-brand"
+                        [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+                        (click)="submitForm()">
+                        <span *ngIf="!isUpdate">Add vendor</span>
+                        <span *ngIf="isUpdate">Update vendor</span>
+                      </button>&nbsp;
+                      <button [disabled]="loading" routerLink="/operation/vendors" type="button"
+                        class="btn btn-secondary">
+                        {{ 'BUTTON.CANCEL' | translate }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!--end: Form Actions -->
+      
+            </form>
+      
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<ng-template #cityModal let-c="close" let-d="dismiss">
+  <kt-cites-modal
+    [countryId]="objectForm.value.countryId"
+    (notify)="onCityNotify($event)"></kt-cites-modal>
+</ng-template>

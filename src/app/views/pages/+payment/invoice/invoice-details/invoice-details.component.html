@@ -1,0 +1,345 @@
+<app-loading-spinner *ngIf="loadingData"></app-loading-spinner>
+
+<div *ngIf="!loadingData" class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+
+  <div class="kt-portlet kt-portlet--mobile">
+
+    <div class="kt-portlet__head">
+      <div class="kt-portlet__head-label">
+        <h3 class="kt-portlet__head-title">
+          Invoice 
+          <span class="ml-3 btn btn-bold btn-sm btn-font-sm btn-label-success" *ngIf="invoice?.stripeRes?.status == 'paid'">{{ invoice?.stripeRes?.status }}</span>
+          <span class="ml-3 btn btn-bold btn-sm btn-font-sm btn-label-danger" *ngIf="invoice?.stripeRes?.status != 'paid'">{{ invoice?.stripeRes?.status }}</span>
+        </h3>
+      </div>
+      <div class="kt-portlet__head-toolbar">
+      </div>
+    </div>
+
+    <div class="kt-portlet__body kt-portlet__body--fit" style="background: #f7fafc;">
+
+      <div class="row">
+
+        <div class="col-md-3 block">
+          <h4 class="key">Amount paid</h4>
+          <h4 class="value">{{ formatPrice(invoice?.stripeRes?.amount_paid/100, invoice?.stripeRes?.currency) }}</h4>
+        </div>
+        <div class="col-md-3 block">
+          <h4 class="key">Date</h4>
+          <h4 class="value">{{ formatDateTime(invoice?.stripeRes?.created*1000) }}</h4>
+        </div>
+        <div class="col-md-3 block">
+          <h4 class="key">Customer</h4>
+          <h4 class="value">
+            <div class="kt-user-card-v2">
+              <div class="kt-user-card-v2__pic">
+                <img alt="photo" *ngIf="invoice?.customerLogoPath" [src]="invoice?.customerLogoPath" style="width: 20px !important; height: 20px !important;">
+                <ngx-avatar size="20" *ngIf="!invoice?.customerLogoPath" name="{{invoice?.customerName}}"></ngx-avatar>
+              </div>
+              <div class="kt-user-card-v2__details">
+                <a class="kt-user-card-v2__name" href="javascript:;">{{ invoice?.customerName }}</a>
+              </div>
+            </div>
+          </h4>
+        </div>
+        <div class="col-md-3 block">
+          <h4 class="key">Invoice number</h4>
+          <h4 class="value">{{ invoice?.stripeRes?.number }}</h4>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="kt-portlet kt-portlet--mobile">
+
+    <div class="kt-portlet__head">
+      <div class="kt-portlet__head-label">
+        <h3 class="kt-portlet__head-title">
+          Summary
+        </h3>
+      </div>
+      <div class="kt-portlet__head-toolbar">
+        <button type="button" (click)="reportService.DownloadFile(invoice?.stripeRes?.invoice_pdf)" class="btn btn-secondary mr-2"><i class="flaticon2-download-2"></i> Invoice PDF</button>
+        <button type="button" (click)="reportService.DownloadFile(invoice?.stripeRes?.hosted_invoice_url)" class="btn btn-secondary mr-2"><i class="flaticon2-download-2"></i> Receipt PDF</button>
+      </div>
+    </div>
+
+    <div class="kt-portlet__body kt-portlet__body--fit" style="background: #f7fafc;">
+
+      <div class="row">
+
+        <div class="col-md-6">
+          <div class="row row-block">
+            <div class="col-md-5 key">Billed to</div>
+            <div class="col-md-7 value">{{ invoice?.stripeRes?.customer_email }}</div>
+
+            <div class="col-md-5 key">Name</div>
+            <div class="col-md-7 value">{{ invoice?.customerName }}</div>
+
+            <div class="col-md-5 key">Address</div>
+            <div class="col-md-7 value">{{ invoice?.stripeRes?.customer_address || '-' }}</div>
+
+            <div class="col-md-5 key">Currency</div>
+            <div class="col-md-7 value">{{ invoice?.stripeRes?.currency.toUpperCase() }}</div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="row row-block">
+            <div class="col-md-5 key">Invoice number</div>
+            <div class="col-md-7 value">{{ invoice?.stripeRes?.number }}</div>
+
+            <div class="col-md-5 key">Billing method</div>
+            <div class="col-md-7 value">{{ invoice?.stripeRes?.default_payment_method || 'Charge default payment method' }}</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!--description-->
+      <div class="kt-datatable kt-datatable--default kt-datatable--brand kt-datatable--loaded">
+        <table class="kt-datatable__table">
+  
+          <thead class="kt-datatable__head" style="background: aliceblue;">
+            <tr class="kt-datatable__row" style="left: 0px;">
+              <th class="kt-datatable__cell">
+                <span style="width: 350px;">
+                  Description
+                </span>
+              </th>
+              <th class="kt-datatable__cell">
+                <span style="width: 100px;">
+                    QTY
+                </span>
+              </th>
+              <th class="kt-datatable__cell">
+                <span style="width: 100px;">
+                  UNIT PRICE
+                </span>
+              </th>
+              <th class="kt-datatable__cell">
+                <span style="width: 100px;">AMOUNT</span>
+              </th>
+            </tr>
+          </thead>
+  
+          <tbody class="kt-datatable__body">
+  
+            <tr class="kt-datatable__row" style="left: 0px;">
+              <td class="kt-datatable__cell">
+                <span style="width: 350px;">{{ formatDate(invoice?.stripeRes?.period_start*1000) +' - '+  formatDate(invoice?.stripeRes?.period_end*1000) }}</span>
+              </td>
+              <td class="kt-datatable__cell">
+                <span style="width: 100px;"></span>
+              </td>
+              <td class="kt-datatable__cell">
+                <span style="width: 100px;"></span>
+              </td>
+              <td class="kt-datatable__cell">
+                <span style="width: 100px;"></span>
+              </td>
+            </tr>
+            <tr class="kt-datatable__row" style="left: 0px;">
+              <td class="kt-datatable__cell">
+                <span style="width: 350px;"></span>
+              </td>
+              <td class="kt-datatable__cell">
+                <span style="width: 100px;"></span>
+              </td>
+              <td class="kt-datatable__cell">
+                <span style="width: 100px;">Subtotal</span>
+              </td>
+              <td class="kt-datatable__cell">
+                <span style="width: 100px;">{{ formatPrice(invoice?.stripeRes?.subtotal/100, invoice?.stripeRes?.currency) }}</span>
+              </td>
+            </tr>
+            <tr class="kt-datatable__row" style="left: 0px;" *ngIf="invoice?.stripeRes?.discount?.coupon">
+              <td class="kt-datatable__cell">
+                <span style="width: 350px;"></span>
+              </td>
+              <td class="kt-datatable__cell">
+                <span style="width: 100px;"></span>
+              </td>
+              <td class="kt-datatable__cell">
+                <span style="width: 100px;">Discount</span>
+              </td>
+              <td class="kt-datatable__cell">
+                <span style="width: 100px;" *ngIf="invoice?.stripeRes?.discount?.coupon?.percent_off">
+                  {{ invoice?.stripeRes?.discount?.coupon?.percent_off +'% off'}}
+                </span>
+                <span style="width: 100px;" *ngIf="!invoice?.stripeRes?.discount?.coupon?.percent_off">
+                  {{ formatPrice(invoice?.stripeRes?.discount?.coupon?.amount_off, invoice?.stripeRes?.discount?.coupon?.currency) }} off
+                </span>
+              </td>
+            </tr>
+            <tr class="kt-datatable__row" style="left: 0px;">
+              <td class="kt-datatable__cell">
+                <span style="width: 350px;"></span>
+              </td>
+              <td class="kt-datatable__cell">
+                <span style="width: 100px;"></span>
+              </td>
+              <td class="kt-datatable__cell">
+                <span style="width: 100px;">Total</span>
+              </td>
+              <td class="kt-datatable__cell">
+                <span style="width: 100px;">{{ formatPrice(invoice?.stripeRes?.total/100, invoice?.stripeRes?.currency) }}</span>
+              </td>
+            </tr>
+            <tr class="kt-datatable__row" style="left: 0px;">
+              <td class="kt-datatable__cell">
+                <span style="width: 350px;"></span>
+              </td>
+              <td class="kt-datatable__cell">
+                <span style="width: 100px;"></span>
+              </td>
+              <td class="kt-datatable__cell">
+                <span style="width: 100px;">Amount paid</span>
+              </td>
+              <td class="kt-datatable__cell">
+                <span style="width: 100px;">{{ formatPrice(invoice?.stripeRes?.amount_paid/100, invoice?.stripeRes?.currency) }}</span>
+              </td>
+            </tr>
+            <tr class="kt-datatable__row" style="left: 0px;">
+              <td class="kt-datatable__cell">
+                <span style="width: 350px;"></span>
+              </td>
+              <td class="kt-datatable__cell">
+                <span style="width: 100px;"></span>
+              </td>
+              <td class="kt-datatable__cell">
+                <span style="width: 100px;">Amount due</span>
+              </td>
+              <td class="kt-datatable__cell">
+                <span style="width: 100px;">{{ formatPrice(invoice?.stripeRes?.amount_due/100, invoice?.stripeRes?.currency) }}</span>
+              </td>
+            </tr>
+  
+          </tbody>
+  
+        </table>
+  
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!--Payments-->
+  <!-- <div class="kt-portlet kt-portlet--mobile">
+
+    <div class="kt-portlet__head">
+      <div class="kt-portlet__head-label">
+        <h3 class="kt-portlet__head-title">
+          Payments
+        </h3>
+      </div>
+      <div class="kt-portlet__head-toolbar">
+      </div>
+    </div>
+
+    <div class="kt-portlet__body kt-portlet__body--fit" style="background: #f7fafc;">
+
+      <div class="kt-datatable kt-datatable--default kt-datatable--brand kt-datatable--loaded">
+        <table class="kt-datatable__table">
+  
+          <thead class="kt-datatable__head" style="background: aliceblue;">
+            <tr class="kt-datatable__row" style="left: 0px;">
+              <th class="kt-datatable__cell">
+                <span style="width: 150px;">
+                  Amount
+                </span>
+              </th>
+              <th class="kt-datatable__cell">
+                <span style="width: 150px;">
+                  Start
+                </span>
+              </th>
+              <th class="kt-datatable__cell">
+                <span style="width: 150px;">
+                  End
+                </span>
+              </th>
+              <th class="kt-datatable__cell">
+                <span style="width: 80px;">Actions</span>
+              </th>
+            </tr>
+          </thead>
+  
+          <tbody class="kt-datatable__body">
+  
+            <ng-container *ngIf="invoice?.stripeRes?.lines?.data; let res">
+              <ng-container *ngIf="res.length > 0; else emptyArr">
+  
+                <ng-container
+                  *ngFor="let record of res">
+                  <tr class="kt-datatable__row" style="left: 0px;">
+
+                    <td class="kt-datatable__cell">
+                      <span style="width: 150px;">
+                        {{ formatPrice(record.amount/100, record.currency) }}
+                      </span>
+                    </td>
+
+                    <td class="kt-datatable__cell">
+                      <span style="width: 150px;">{{ formatDateTime(record.period?.start*1000) }}</span>
+                    </td>
+
+                    <td class="kt-datatable__cell">
+                      <span style="width: 150px;">{{ formatDateTime(record.period?.end*1000) }}</span>
+                    </td>
+  
+                    <td class="kt-datatable__cell">
+                      <span style="width: 80px; overflow: visible;">
+                        <div ngbDropdown [placement]="'bottom-right'" class="dropdown">
+                          <a ngbDropdownToggle href="javascript:;"
+                            class="dropdown-toggle btn btn-sm btn-clean btn-icon btn-icon-md">
+                            <i class="flaticon-more-1"></i>
+                          </a>
+                          <div ngbDropdownMenu class="dropdown-menu dropdown-menu-fit">
+                            <ul class="kt-nav">
+                              
+                              <li class="kt-nav__item" routerLink="/payment/invoices/details/{{record.id}}">
+                                <a href="javascript:;" class="kt-nav__link">
+                                  <i class="kt-nav__link-icon flaticon2-expand"></i>
+                                  <span class="kt-nav__link-text">
+                                    Details
+                                  </span>
+                                </a>
+                              </li>
+  
+                            </ul>
+                          </div>
+                        </div>
+  
+                      </span>
+                    </td>
+  
+                  </tr>
+                </ng-container>
+  
+              </ng-container>
+  
+              <ng-template #emptyArr>
+                <tr>
+                  <td style="padding: 20px;">{{'LABEL.NO_DATA' | translate }}</td>
+                </tr>
+              </ng-template>
+            </ng-container>
+  
+          </tbody>
+  
+        </table>
+  
+      </div>
+
+    </div>
+
+  </div> -->
+
+</div>
+  

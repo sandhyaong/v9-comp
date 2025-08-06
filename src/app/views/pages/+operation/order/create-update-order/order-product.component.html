@@ -1,0 +1,301 @@
+<div class="kt-separator kt-separator--border-dashed kt-separator--portlet-fit kt-separator--space-lg"></div>
+
+<form [formGroup]="objectForm">
+  <div class="row">
+    <!--Reveller-->
+    <div class="col-md-4">
+      <div class="form-group">
+        <label>Reveller</label>
+        <div class="input-group">
+          <ng-select [multiple]="false" formControlName="revellerId" style="width: 100%;">
+            <ng-option *ngFor="let option of revellers" [value]="option.id">
+              {{option.firstName +' '+ option.lastName +' | '+ option.referenceNumber}}
+            </ng-option>
+          </ng-select>
+        </div>
+      </div>
+    </div>
+    <!--Section-->
+    <div class="col-md-4">
+      <div class="form-group">
+        <label>Section</label>
+        <div class="input-group">
+          <ng-select [multiple]="false" formControlName="sectionId" style="width: 100%;">
+            <ng-option *ngFor="let option of sections" [value]="option.id">
+              {{option.name}}
+            </ng-option>
+          </ng-select>
+        </div>
+      </div>
+    </div>
+    <!--Costume-->
+    <div class="col-md-4">
+      <div class="form-group">
+        <label>Costume</label>
+        <div class="input-group">
+          <ng-select [multiple]="false" formControlName="costumeId" style="width: 100%;">
+            <ng-option *ngFor="let option of costumes" [value]="option.id">
+              {{option.name}}
+            </ng-option>
+          </ng-select>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row" *ngIf="costumeProducts?.length > 0">
+    <div class="col-md-12">
+      <div class="form-group">
+        <label>Additional Products</label>
+        <div class="kt-checkbox-inline">
+          <ng-container *ngFor="let product of costumeProducts">
+            <label class="kt-checkbox kt-checkbox--brand" *ngIf="product.type == 'Additional'">
+              <input type="checkbox" (change)="selectChanges($event)" [value]="product.productId">
+              {{ product.productName }} ({{ formatPrice(product.productPrice, false) }})
+              <span></span>
+            </label>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col">
+      <a href="javascript:;" (click)="addCostume()" class="btn btn-label-brand btn-bold">Add costume</a>
+      <a href="javascript:;" (click)="cancel()" class="btn btn-clean btn-bold ml-2">Cancel</a>
+    </div>
+  </div>
+</form>
+
+<div class="kt-separator kt-separator--border-dashed kt-separator--portlet-fit kt-separator--space-lg"></div>
+
+
+<div class="row" *ngIf="selectedCostumes?.length > 0; else emptyArr">
+  <div class="col-md-12">
+    <div class="kt-datatable kt-datatable--default kt-datatable--brand kt-datatable--subtable kt-datatable--loaded">
+
+      <div class="kt-heading kt-heading--sm">Costumes</div>
+      <table class="kt-datatable__table">
+
+        <thead class="kt-datatable__head">
+          <tr class="kt-datatable__row">
+            <th class="kt-datatable__cell--center kt-datatable__cell kt-datatable__cell--sort">
+              <span style="width: 30px;"></span></th>
+            <th data-field="FirstName" class="kt-datatable__cell kt-datatable__cell--sort "><span
+                style="width: 112px;">Reveller Name</span></th>
+            <th class="kt-datatable__cell kt-datatable__cell--sort"><span style="width: 112px;">Costume</span></th>
+            <th class="kt-datatable__cell kt-datatable__cell--sort"><span style="width: 112px;">Quantity</span></th>
+            <th class="kt-datatable__cell kt-datatable__cell--sort"><span style="width: 112px;">Unit Price</span></th>
+            <th class="kt-datatable__cell kt-datatable__cell--sort"><span style="width: 112px;">Amount</span></th>
+            <th class="kt-datatable__cell kt-datatable__cell--sort"><span style="width: 130px;">Actions</span></th>
+          </tr>
+        </thead>
+
+        <tbody class="kt-datatable__body">
+          <ng-container *ngFor="let costume of selectedCostumes; let i=index">
+
+            <tr [ngClass]="costume.expanded ? 'kt-datatable__row--subtable-expanded' : ''"
+              class="kt-datatable__row kt-datatable__row--even">
+              <td class="kt-datatable__cell--center kt-datatable__cell"><a class="kt-datatable__toggle-subtable"
+                  href="javascript:;" (click)="costume.expanded = !costume.expanded" data-value="189"
+                  style="width: 30px;"><i style="width: 30px;"
+                    class="fa fa-caret-{{ costume.expanded ? 'down' : 'right' }}"></i></a></td>
+              <td class=" kt-datatable__cell" data-field="FirstName"><span
+                  style="width: 112px;">{{ costume.revellerName }}</span></td>
+              <td class="kt-datatable__cell"><span style="width: 112px;">{{ costume.costumeName }}</span></td>
+              <td class="kt-datatable__cell">
+                <span style="width: 112px;" (click)="costume.quanUpdateState = true;">
+                  <span *ngIf="!costume.quanUpdateState">{{ costume.quantity || '0'}}</span>
+                  <span *ngIf="costume.quanUpdateState">
+                    <input autofocus (blur)="costume.quanUpdateState = false" type="number"
+                      oninput="validity.valid||(value='');" step="1" min="0" class="form-control form-control-sm"
+                      [(ngModel)]="costume.quantity"
+                      (ngModelChange)="costume.amount = costume.quantity*costume.unitPrice"
+                      [ngModelOptions]="{ standalone: true }">
+                  </span>
+                </span>
+              </td>
+              <td class="kt-datatable__cell"><span style="width: 112px;">{{ formatPrice(costume.unitPrice, false) }}</span>
+              </td>
+              <td class="kt-datatable__cell"><span style="width: 112px;">{{ formatPrice(costume.amount, false) }}</span></td>
+              <td class="kt-datatable__cell"><span style="overflow: visible; position: relative; width: 130px;">
+                  <a (click)="costume.quanUpdateState = true;" href="javascript:;"
+                    class="btn btn-sm btn-clean btn-icon btn-icon-md"> <i class="la la-edit"></i> </a> <a
+                    (click)="removeCostume(i)" href="javascript:;"
+                    class="btn btn-sm btn-clean btn-icon btn-icon-md">
+                    <i class="la la-trash"></i> </a>
+                </span></td>
+            </tr>
+
+            <tr *ngIf="costume.expanded" class="kt-datatable__row-subtable kt-datatable__row-subtable--even">
+              <td class="kt-datatable__subtable">
+                <div id="child_data_local_189"
+                  class="kt-datatable kt-datatable--default kt-datatable--brand kt-datatable--scroll kt-datatable--loaded">
+
+                  <table class="kt-datatable__table" style="display: block;"
+                    *ngIf="costume.defaultProducts?.length > 0; else noProducts">
+                    <thead class="kt-datatable__head">
+                      <tr class="kt-datatable__row">
+                        <th class="kt-datatable__cell"><span style="width: 127px;">Product</span></th>
+                        <th class="kt-datatable__cell"><span style="width: 127px;">Type</span></th>
+                        <th class="kt-datatable__cell"><span style="width: 127px;">Quantity</span></th>
+                        <th class="kt-datatable__cell"><span style="width: 100px;">Size</span></th>
+                      </tr>
+                    </thead>
+                    <tbody class="kt-datatable__body ps ps--active-y" style="max-height: 246px;">
+
+                      <ng-container *ngFor="let default of costume.defaultProducts">
+                        <tr class="kt-datatable__row">
+                          <td class="kt-datatable__cell"><span
+                              style="width: 127px;"><span>{{ default.productName }}</span></span></td>
+                          <td class="kt-datatable__cell">
+                            <span style="width: 127px;">
+                              <span class="kt-badge  kt-badge--info kt-badge--inline kt-badge--pill">Default</span>
+                            </span>
+                          </td>
+                          <td class="kt-datatable__cell">
+                            <span style="width: 127px;">
+                              <span>{{ default.quantity || '0' }}</span>
+                            </span>
+                          </td>
+                          <td class="kt-datatable__cell">
+                            <span style="width: 100px;">
+                              <select class="form-control form-control-sm" [(ngModel)]="default.size">
+                                <ng-container *ngFor="let size of default.sizes">
+                                  <option [value]="size.sizeName">{{ size.sizeName }}</option>
+                                </ng-container>
+                              </select>
+                            </span>
+                          </td>
+                        </tr>
+                      </ng-container>
+
+                    </tbody>
+                  </table>
+
+                  <ng-template #noProducts>
+                    <p class="p-4">There is no default product to show.</p>
+                  </ng-template>
+
+                </div>
+              </td>
+            </tr>
+
+          </ng-container>
+        </tbody>
+
+      </table>
+
+      <div class="kt-heading kt-heading--sm" *ngIf="selectedAdditional?.length > 0;">Additional Products</div>
+      <table class="kt-datatable__table" *ngIf="selectedAdditional?.length > 0;">
+
+        <thead class="kt-datatable__head">
+          <tr class="kt-datatable__row">
+            <th class="kt-datatable__cell kt-datatable__cell--sort"><span style="width: 112px;">Reveller Name</span></th>
+            <th class="kt-datatable__cell kt-datatable__cell--sort"><span style="width: 112px;">Product</span></th>
+            <th class="kt-datatable__cell kt-datatable__cell--sort"><span style="width: 112px;">Quantity</span></th>
+            <th class="kt-datatable__cell kt-datatable__cell--sort"><span style="width: 112px;">Size</span></th>
+            <th class="kt-datatable__cell kt-datatable__cell--sort"><span style="width: 112px;">Unit Price</span></th>
+            <th class="kt-datatable__cell kt-datatable__cell--sort"><span style="width: 112px;">Amount</span></th>
+            <th class="kt-datatable__cell kt-datatable__cell--sort"><span style="width: 130px;">Actions</span></th>
+          </tr>
+        </thead>
+
+        <tbody class="kt-datatable__body">
+
+          <tr *ngFor="let costume of selectedAdditional; let i=index"
+            class="kt-datatable__row kt-datatable__row--even">
+            <td class=" kt-datatable__cell"><span
+                style="width: 112px;">{{ costume.revellerName }}</span></td>
+            <td class="kt-datatable__cell"><span style="width: 112px;">{{ costume.productName }}</span></td>
+            <td class="kt-datatable__cell">
+              <span style="width: 112px;" (click)="costume.quanUpdateState = true;">
+                <span *ngIf="!costume.quanUpdateState">{{ costume.quantity || '0'}}</span>
+                <span *ngIf="costume.quanUpdateState">
+                  <input autofocus (blur)="costume.quanUpdateState = false" type="number"
+                    oninput="validity.valid||(value='');" step="1" min="0" class="form-control form-control-sm"
+                    [(ngModel)]="costume.quantity" (ngModelChange)="costume.amount = costume.quantity*costume.unitPrice"
+                    [ngModelOptions]="{ standalone: true }">
+                </span>
+              </span>
+            </td>
+            <td class="kt-datatable__cell">
+              <span style="width: 112px;">
+                <select class="form-control form-control-sm" [(ngModel)]="costume.size">
+                  <ng-container *ngFor="let size of costume.sizes">
+                    <option [value]="size.sizeName">{{ size.sizeName }}</option>
+                  </ng-container>
+                </select>
+              </span>
+            </td>
+            <td class="kt-datatable__cell"><span style="width: 112px;">{{ formatPrice(costume.unitPrice, false) }}</span>
+            </td>
+            <td class="kt-datatable__cell"><span style="width: 112px;">{{ formatPrice(costume.amount, false) }}</span></td>
+            <td class="kt-datatable__cell"><span style="overflow: visible; position: relative; width: 130px;">
+                <a (click)="costume.quanUpdateState = true;" href="javascript:;"
+                  class="btn btn-sm btn-clean btn-icon btn-icon-md"> <i class="la la-edit"></i> </a> <a
+                  (click)="selectedAdditional.splice(i, 1)" href="javascript:;"
+                  class="btn btn-sm btn-clean btn-icon btn-icon-md">
+                  <i class="la la-trash"></i> </a>
+              </span></td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+      <table class="kt-datatable__table">
+        <tbody class="kt-datatable__body">
+          <!--Summary-->
+          <tr class="kt-datatable__row kt-datatable__row--even summary">
+            <td class="kt-datatable__cell"><span style="width: 30px;"></span></td>
+            <td class="kt-datatable__cell"><span style="width: 112px;"></span></td>
+            <td class="kt-datatable__cell"><span style="width: 112px;"></span></td>
+            <td class="kt-datatable__cell"><span style="width: 112px;"></span></td>
+            <td class="kt-datatable__cell"><span style="width: 112px;">Sub Total</span></td>
+            <td class="kt-datatable__cell"><span style="width: 112px;">{{ formatPrice(calcSubTotal(), false) || '0'}}</span>
+            </td>
+            <td class="kt-datatable__cell"><span style="width: 130px;"></span></td>
+          </tr>
+          <tr class="kt-datatable__row kt-datatable__row--even summary">
+            <td class="kt-datatable__cell"><span style="width: 30px;"></span></td>
+            <td class="kt-datatable__cell"><span style="width: 112px;"></span></td>
+            <td class="kt-datatable__cell"><span style="width: 112px;"></span></td>
+            <td class="kt-datatable__cell"><span style="width: 112px;"></span></td>
+            <td class="kt-datatable__cell"><span style="width: 112px;">Discount</span></td>
+            <td class="kt-datatable__cell"><span style="width: 112px;">{{ formatPrice(disscount, false) || '0'}}</span></td>
+            <td class="kt-datatable__cell"><span style="width: 130px;"></span></td>
+          </tr>
+          <tr class="kt-datatable__row kt-datatable__row--even summary" *ngFor="let fee of fees">
+            <td class="kt-datatable__cell"><span style="width: 30px;"></span></td>
+            <td class="kt-datatable__cell"><span style="width: 112px;"></span></td>
+            <td class="kt-datatable__cell"><span style="width: 112px;"></span></td>
+            <td class="kt-datatable__cell"><span style="width: 112px;"></span></td>
+            <td class="kt-datatable__cell"><span style="width: 112px;">{{ fee.name }}
+              <span *ngIf="fee.isPercentage">({{fee.feeValue + '%'}})</span>
+            </span></td>
+            <td class="kt-datatable__cell"><span
+                style="width: 112px;">{{ fee.isPercentage ? formatPrice(getPercentageValue(fee), false) : formatPrice(fee.feeValue, false) }}</span>
+            </td>
+            <td class="kt-datatable__cell"><span style="width: 130px;"></span></td>
+          </tr>
+          <tr class="kt-datatable__row kt-datatable__row--even summary">
+            <td class="kt-datatable__cell"><span style="width: 30px;"></span></td>
+            <td class="kt-datatable__cell"><span style="width: 112px;"></span></td>
+            <td class="kt-datatable__cell"><span style="width: 112px;"></span></td>
+            <td class="kt-datatable__cell"><span style="width: 112px;"></span></td>
+            <td class="kt-datatable__cell" style="background: snow;"><span
+                style="width: 112px; color: green; font-weight: 600;">Total</span></td>
+            <td class="kt-datatable__cell" style="background: snow;"><span
+                style="width: 112px; color: green; font-weight: 600;">{{ formatPrice(calcTotal(), false) || '0' }}</span></td>
+            <td class="kt-datatable__cell"><span style="width: 130px;"></span></td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+</div>
+
+<ng-template #emptyArr>
+  <p>There is no product to show</p>
+</ng-template>

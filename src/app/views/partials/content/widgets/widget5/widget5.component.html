@@ -1,0 +1,33 @@
+<div class="kt-widget5">
+	<ng-container *ngFor="let item of data">
+		<ng-container [ngTemplateOutlet]="itemTemplate" [ngTemplateOutletContext]="{item: item}"></ng-container>
+	</ng-container>
+</div>
+
+<ng-template #itemTemplate let-item="item">
+	<div class="kt-widget5__item">
+		<div class="kt-widget5__content">
+			<div class="kt-widget5__pic" *ngIf="item.sectionAttachmentDtos?.length > 0">
+				<img class="kt-widget7__img" [attr.src]="item.sectionAttachmentDtos[0]" alt="">
+			</div>
+			<div class="kt-widget5__section">
+				<a href="javascript:;" class="kt-widget5__title">{{item.name}}</a>
+				<!-- <p class="kt-widget5__desc">{{item.gender}}</p> -->
+				<div class="kt-widget5__info">
+					<span>{{ item.gender }}s:</span><span class="kt-font-info ml-2">{{ item.numberOfCostumes }}</span>
+				</div>
+			</div>
+		</div>
+
+		<div class="kt-widget5__content">
+			<div class="kt-widget5__stats">
+				<span class="kt-widget5__number">{{ item.ordersPaidInFull }}</span>
+				<span class="kt-widget5__sales">Paid in Full</span>
+			</div>
+			<div class="kt-widget5__stats">
+				<span class="kt-widget5__number">{{ item.ordersPartiallyPaid }}</span>
+				<span class="kt-widget5__votes">Partially Paid </span>
+			</div>
+		</div>
+	</div>
+</ng-template>

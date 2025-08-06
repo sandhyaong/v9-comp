@@ -1,0 +1,100 @@
+<div class="kt-grid kt-grid--ver kt-grid--root">
+  <div class="kt-grid kt-grid--hor kt-grid--root  kt-login kt-login--v3 kt-login--signin" id="kt_login">
+    <div class="kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor" style="background-image: url(./assets/media//bg/bg-3.jpg);overflow-y: auto;">
+      <div class="kt-grid__item kt-grid__item--fluid kt-login__wrapper">
+        <div class="kt-login__container">
+
+          <div class="kt-login__logo">
+            <a href="javascript:;" *ngIf="!verifyForm.value.useEmergencyCode && !use2FaWithEmail">
+              <img src="./assets/img/sendSMS.png" style="width: 120px">
+            </a>
+            <i class="flaticon-email" *ngIf="!verifyForm.value.useEmergencyCode && use2FaWithEmail" style="font-size: 73px;"></i>
+
+            <i class="flaticon2-protected" *ngIf="verifyForm.value.useEmergencyCode" style="font-size: 73px;"></i>
+          </div>
+
+          <div class="kt-login__signin">
+
+            <div class="kt-login__head" *ngIf="!verifyForm.value.useEmergencyCode && !use2FaWithEmail">
+              <h3 class="kt-login__title" style="text-align: left !important;">Enter a verification code</h3>
+              <div class="kt-login__desc" style="text-align: left !important;">
+                A text message with a verification code was just sent to {{ formatPhone() }}
+                Didn't receive a code?
+                <a href="javascript:;" class="kt-widget__value kt-font-brand kt-font-bold" (click)="sendPhoneVerificationCode()">Send a new code</a>
+              </div>
+            </div>
+
+            <div class="kt-login__head" *ngIf="!verifyForm.value.useEmergencyCode && use2FaWithEmail">
+              <h3 class="kt-login__title" style="text-align: left !important;">Enter a verification code</h3>
+              <div class="kt-login__desc" style="text-align: left !important;">
+                A email address with a verification code was just sent to {{ email }}
+                <br>
+                Didn't receive a code?
+                <a href="javascript:;" class="kt-widget__value kt-font-brand kt-font-bold" (click)="sendTwoFactorCodeEmail()">Send a new code</a>
+              </div>
+            </div>
+
+            <div class="kt-login__head" *ngIf="verifyForm.value.useEmergencyCode">
+              <h3 class="kt-login__title" style="text-align: left !important;">Enter a recovery code</h3>
+              <div class="kt-login__desc" style="text-align: left !important;">
+                Use one of emergency recovery codes to login to your account.
+              </div>
+            </div>
+            
+            <kt-auth-notice></kt-auth-notice>
+
+            <form class="kt-form" [formGroup]="verifyForm" (ngSubmit)="verifyCodeThenLogin()">
+              <div class="input-group">
+                <input 
+                  class="form-control" 
+                  type="text" 
+                  placeholder="{{ verifyForm.value.useEmergencyCode? 'Enter emergency code' : 'Enter the code' }}"
+                  name="code" 
+                  autocomplete="off"
+                  formControlName="code"
+                  [ngClass]="'is-' + (verifyForm.controls['code'].invalid && (verifyForm.dirty || verifyForm.touched) ? 'invalid' : '')">
+                  <small class="invalid-feedback" *ngIf="isControlHasError('code','required')">
+                    {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                  </small>
+                  <small class="invalid-feedback" *ngIf="isControlHasError('code','minlength')">
+                    {{ 'VALIDATION.MIN_LENGTH_FIELD' | translate }} 4
+                  </small>
+              </div>
+          
+              <div class="kt-login__actions">
+                <button 
+                  id="kt_login_signin_submit"
+                  type="submit"
+                  class="btn btn-brand btn-block"
+                  [disabled]="loading"
+                  [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}">Verify</button>
+              </div>
+
+              <div class="kt-login__account text-left">
+                <span class="kt-login__account-msg">
+                  <span *ngIf="verifyForm.value.useEmergencyCode">
+                    {{ use2FaWithEmail ? 'Can access your email?' : 'Can access your phone?' }}
+                  </span>
+                  <span *ngIf="!verifyForm.value.useEmergencyCode">
+                    {{ use2FaWithEmail ? 'Can\'t access your email?' : 'Can\'t access your phone?' }}
+                  </span>
+                </span>
+                &nbsp;&nbsp;
+                <a href="javascript:;" id="kt_login_signup" (click)="toggleVerificationMethods()" class="kt-login__account-link">
+                  <span *ngIf="verifyForm.value.useEmergencyCode">
+                    {{ use2FaWithEmail ? 'Send Email with code instead!' : 'Send SMS code instead!' }}
+                  </span>
+                  <span *ngIf="!verifyForm.value.useEmergencyCode">
+                    Use recovery code instead!
+                  </span>
+                </a>
+              </div>
+
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

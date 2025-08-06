@@ -1,0 +1,134 @@
+<div class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+  <app-loading-spinner *ngIf="loadingReceipt"></app-loading-spinner>
+  <div class="kt-portlet" *ngIf="!loadingReceipt">
+
+    <div id="print-section" style="height: unset;" class="kt-portlet__body kt-portlet__body--fit" *ngIf="!error; else noPayment">
+      <div class="kt-invoice-2">
+        <div class="kt-invoice__head">
+          <div class="kt-invoice__container">
+            <div class="kt-invoice__items mt-0" style="border: none;">
+              <div class="kt-invoice__item">
+                <span class="kt-invoice__subtitle">REVELER</span>
+                <span class="kt-invoice__text">{{ receiptDto?.revellerName || '-' }}</span>
+              </div>
+              <div class="kt-invoice__item">
+                <span class="kt-invoice__subtitle">REVELER ID</span>
+                <span class="kt-invoice__text">{{ receiptDto?.revellerReferenceNumber || '-' }}</span>
+              </div>
+              <div class="kt-invoice__item">
+                <span class="kt-invoice__subtitle">REVELER SIZES</span>
+                <span class="kt-invoice__text">{{ receiptDto?.revellerSizes || '-' }}</span>
+              </div>
+              <div class="kt-invoice__item">
+                <span class="kt-invoice__subtitle">DATE</span>
+                <span class="kt-invoice__text">{{ formatDateTime(receiptDto?.createdOn) || '-' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="kt-invoice__body">
+          <div class="kt-invoice__container">
+            <div class="table-responsive">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>ITEM</th>
+                    <th>REVELER</th>
+                    <th>TYPE</th>
+                    <th>QUANTITY</th>
+                    <th>AMOUNT</th>
+                  </tr>
+                </thead>
+                <tbody>
+
+                  <ng-container *ngFor="let record of grouped | keyvalue">
+                    <ng-container *ngFor="let costume of record.value">
+                      <tr *ngIf="costume.isCostume" style="background: aliceblue;">
+                        <td>{{ costume.costumeName }}</td>
+                        <td>{{ costume.revellerName }}</td>
+                        <td></td>
+                        <td>{{ costume.quantity || '0'}}</td>
+                        <td>{{ formatPrice(costume.amount) || '0' }}</td>
+                      </tr>
+                      <tr *ngIf="!costume.isCostume">
+                        <td class="product">{{ costume?.productName }}</td>
+                        <td class="product">{{ costume?.revellerName }}</td>
+                        <td class="product">{{ costume?.productType }}</td>
+                        <td class="product">{{ costume.quantity || '0'}}</td>
+                        <td class="product">{{ formatPrice(costume.amount) || '0'}}</td>
+                      </tr>
+                    </ng-container>
+                  </ng-container>
+
+                  <tr style="border-top: 1px solid #ebedf2 !important;">
+                    <td></td>
+                    <td></td>
+                    <td>SubTotal</td>
+                    <td>{{ formatPrice(receiptDto?.subTotal) }}</td>
+                  </tr>
+                  <tr>
+                    <td></td>
+                    <td></td>
+                    <td>Discount</td>
+                    <td>{{ formatPrice(receiptDto?.discountValue) }}</td>
+                  </tr>
+                  <tr>
+                    <td></td>
+                    <td></td>
+                    <td>Fees</td>
+                    <td>{{ formatPrice(receiptDto?.taxValue) }}</td>
+                  </tr>
+                  <tr>
+                    <td></td>
+                    <td></td>
+                    <td class="kt-font-danger kt-font-lg">Total</td>
+                    <td class="kt-font-danger kt-font-lg">{{ formatPrice(receiptDto?.total) }}</td>
+                  </tr>
+                  
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="kt-invoice__footer">
+          <div class="kt-invoice__container">
+            <h4 class="mb-4">PAYMENT DETAILS</h4>
+            <div class="table-responsive">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>DATE PAID</th>
+                    <th>TOTAL DUE</th>
+                    <th>TOTAL PAID</th>
+                    <th>RECEIPT#</th>
+                    <th>METHOD</th>
+                    <th>BALANCE</th>
+                    <th>AMOUNT</th>
+                  </tr>
+                </thead>
+                <tbody>
+
+                  <tr *ngFor="let record of receiptDto?.orderPaymentDtos">
+                    <td>{{ formatDateTime(record?.createdOn) || '-' }}</td>
+                    <td>{{ formatPrice(record.totalDue) || '0' }}</td>
+                    <td>{{ formatPrice(record.totalPaid) || '0' }}</td>
+                    <td>#{{ record?.receiptNo || '-' }}</td>
+                    <td>{{ paymentTypeEnum[record.paymentTypeId] }}</td>
+                    <td>{{ formatPrice(record.balance) || '0' }}</td>
+                    <td class="kt-font-danger">{{ formatPrice(record.amount) || '0'}}</td>
+                  </tr>
+
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noPayment>
+      <p class="text-center" style="font-size: large; padding: 20px;">{{ error }}</p>
+    </ng-template>
+
+  </div>
+</div>

@@ -1,0 +1,254 @@
+<div class="kt-portlet kt-portlet--mobile">
+  <div class="kt-portlet__body kt-portlet__body--fit">
+    <!--begin: Wizard -->
+    <div #wizard class="kt-grid kt-wizard-v3 kt-wizard-v3--white" id="kt_wizard_v3" data-ktwizard-state="step-first">
+      <div class="kt-grid__item">
+        <!--begin: Form Wizard Nav -->
+        <div class="kt-wizard-v3__nav">
+          <div class="kt-wizard-v3__nav-items">
+            <a class="kt-wizard-v3__nav-item" href="javascript:;" data-ktwizard-type="step">
+              <div class="kt-wizard-v3__nav-body">
+                <div class="kt-wizard-v3__nav-label">
+                  <span>1</span> Upload File
+                </div>
+                <div class="kt-wizard-v3__nav-bar"></div>
+              </div>
+            </a>
+            <a class="kt-wizard-v3__nav-item" href="javascript:;" data-ktwizard-type="step">
+              <div class="kt-wizard-v3__nav-body">
+                <div class="kt-wizard-v3__nav-label">
+                  <span>2</span> Preview Data
+                </div>
+                <div class="kt-wizard-v3__nav-bar"></div>
+              </div>
+            </a>
+            <a class="kt-wizard-v3__nav-item" href="javascript:;" data-ktwizard-type="step">
+              <div class="kt-wizard-v3__nav-body">
+                <div class="kt-wizard-v3__nav-label">
+                  <span>3</span> Submitting
+                </div>
+                <div class="kt-wizard-v3__nav-bar"></div>
+              </div>
+            </a>
+          </div>
+        </div>
+        <!--end: Form Wizard Nav -->
+      </div>
+      <div class="kt-grid__item kt-grid__item--fluid kt-wizard-v3__wrapper">
+        <!--begin: Form Wizard Form-->
+        <form class="kt-form" id="kt_form">
+
+          <!--begin: Form Wizard Step 1-->
+          <div class="kt-wizard-v3__content" data-ktwizard-type="step-content">
+            <div class="text-center">
+              <h4 class="text-mute">Uploading Excel file</h4>
+              <div>
+                <i class="flaticon2-reload" style="font-size: 75px;"></i>
+              </div>
+              <button (click)="file.click()" style="display: inline-block !important;" type="button" class="my-4 btn btn-brand">Upload File</button>
+              <input type="file" #file style="display: none" (change)="onFileChange($event)" [accept]="acceptedFiles">
+              <div class="take-note">
+                <div class="mt-5 mb-2"><strong>Take Note</strong></div>
+                <!-- <p>If nothing happens after you click, check your browser pop-up blocker & disable it.</p> -->
+                <p><i class="kt-font-brand flaticon-notes"></i> Download Excel file format. <a href="javascript:;" (click)="reportService.DownloadFile(excelModelUrl)">Download Excel</a></p>
+                <p><i class="kt-font-brand flaticon-notes"></i> Use the exact Excel file and format that you downloaded from the app.</p>
+                <p><i class="kt-font-brand flaticon-notes"></i> Don't copy special formats to the Excel file.</p>
+              </div>
+            </div>
+          </div>
+          <!--end: Form Wizard Step 1-->
+    
+          <!--begin: Form Wizard Step 2-->
+          <div class="kt-wizard-v3__content" data-ktwizard-type="step-content">
+
+            <div class="kt-container" *ngIf="originalData?.length > 0">
+
+              <!-- Table controls -->
+              <div class="my-4">
+            
+                <div class="row">
+                  <div class="col">
+                    Per page: &nbsp;
+                    <select
+                      [(ngModel)]="perPage"
+                      [ngModelOptions]="{standalone: true}"
+                      (change)="update()"
+                      class="custom-select custom-select-sm d-inline-block w-auto">
+                      <option *ngFor="let limit of [10, 20, 30, 40, 50]">{{limit}}</option>
+                    </select>
+                  </div>
+                  <div class="col text-right">
+                    <button 
+                      *ngIf="originalData" 
+                      (click)="removeSelected()" 
+                      [disabled]="selected.length == 0" 
+                      type="button" 
+                      class="btn btn-danger mr-2">Remove</button>
+                    <button
+                      *ngIf="originalData"
+                      (click)="cancel()"
+                      type="button" 
+                      class="btn btn-default">Cancel</button>
+                  </div>
+                </div>
+            
+              </div>
+              <!-- / Table controls -->
+            
+              <!-- Table -->
+              <hr class="border-light m-0">
+              <div class="table-responsive">
+                <table class="table table-hover table-bordered">
+                  <thead class="thead-dark">
+                    <th>
+                      <input type="checkbox" (change)="toogleCheckAll($event)" [checked]="checkAll">
+                    </th>
+                    <th class="th" *ngFor="let head of columns;">
+                      {{head.name}}
+                    </th>
+                  </thead>
+                  <tbody>
+            
+                    <tr *ngFor="let record of filteredData">
+                      <td>
+                        <input type="checkbox" (change)="handleSelection($event, record)" [checked]="isSelected(record)">
+                      </td>
+                      <td class="td">
+                        <span>{{record.name}}</span>
+                      </td>
+                      <td class="td">
+                        <span>{{formatPrice(record.price)}}</span>
+                      </td>
+                      <td class="td">
+                        <span>{{record.gender}}</span>
+                      </td>
+                      <td class="td">
+                        <span>{{record.lineType}}</span>
+                      </td>
+                      <td class="td">
+                        <span>{{record.minPaymentValue}}</span>
+                      </td>
+                      <td class="td">
+                        <span>{{record.description}}</span>
+                      </td>
+                      <td class="td">
+                        <span>{{record.url}}</span>
+                      </td>
+                    </tr>
+            
+                  </tbody>
+                </table>
+              </div>
+              <!-- / Table -->
+            
+            
+              <!-- Pagination -->
+              <div class="">
+            
+                <div class="row">
+                  <div class="col-sm text-sm-left text-center pt-3">
+                    <span class="text-muted" *ngIf="totalItems">Page {{ currentPage }} of {{ totalPages }}</span>
+                  </div>
+                  <div class="col-sm pt-3">
+                    <ngb-pagination
+                      [collectionSize]="totalItems"
+                      [pageSize]="perPage"
+                      [(page)]="currentPage"
+                      (pageChange)="update()"
+                      [boundaryLinks]="true"
+                      [maxSize]="10"
+                      class="d-flex justify-content-right justify-content-end m-0"></ngb-pagination>
+                  </div>
+                </div>
+            
+              </div>
+              <!-- / Pagination -->
+        
+            </div>
+
+          </div>
+          <!--end: Form Wizard Step 2-->
+    
+
+          <!--begin: Form Wizard Step 3-->
+          <div class="kt-wizard-v3__content" data-ktwizard-type="step-content">
+            <div class="text-center" *ngIf="submitting">
+              <div class="kt-spinner kt-spinner--right kt-spinner--lg kt-spinner--dark"></div>
+              <h4 class="text-muted mt-5">Submitting...</h4>
+            </div>
+
+            <div style="margin: auto; width: 80%;" *ngIf="!submitting && !isValid && errors?.length > 0">
+              <div class="alert alert-solid-danger alert-bold" role="alert">
+                <div class="alert-text">
+                  <h4 class="alert-heading">Got Issues!</h4>
+                  <p>You have <span style="color: black; font-weight: 400;">({{ errors?.length }})</span> Issues, you need to fix them to complete your process.</p>
+                  <perfect-scrollbar style="max-height: 300px;">
+                    <ng-container *ngFor="let err of errors; let i=index">
+                      <hr>
+                      <p class="mb-0">{{ (i+1) +'. '+ err }}</p>
+                    </ng-container>
+                  </perfect-scrollbar>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin: auto; width: 80%;" *ngIf="!submitting && importDone">
+              <div class="alert alert-success" role="alert">
+                <div class="alert-text">
+                  <h4 class="alert-heading">Well done!</h4>
+                  <p>Your data is successfully uploaded to the database.</p>
+                  <hr>
+                  <p class="mb-0">Number of records uploaded: {{ successRes?.numberOfUploded || '0' }}</p>
+                  <p class="mb-0">Number of records imported : {{ successRes?.numberOfImported || '0' }}</p>
+                    <p class="mb-0 pl-5">Records Added: {{ successRes?.numberOfAdded || '0' }}</p>
+                    <p class="mb-0 pl-5">Records Updated: {{ successRes?.numberOfUpdated || '0' }}</p>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin: auto; width: 80%;" *ngIf="!submitting && !importDone && errors?.length == 0">
+              <div class="alert alert-secondary  fade show" role="alert">
+                <div class="alert-icon"><i class="flaticon-questions-circular-button"></i></div>
+                <div class="alert-text">Here we go, if you are ready for submitting your file to the databse. click on the submit button below</div>
+                <div class="alert-close">
+                </div>
+              </div>
+            </div>
+
+          </div>
+          <!--end: Form Wizard Step 3-->
+    
+              
+          <!--begin: Form Actions -->
+          <div class="kt-form__actions">
+            <button *ngIf="!importDone" [disabled]="loading || submitting || validating" class="btn btn-secondary btn-md btn-tall btn-wide kt-font-bold kt-font-transform-u" data-ktwizard-type="action-prev">
+              Previous
+            </button>
+            <button
+              *ngIf="!importDone"
+              [disabled]="loading || submitting"
+              [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}" 
+              (click)="validate()"
+              class="btn btn-success btn-md btn-tall btn-wide kt-font-bold kt-font-transform-u" 
+              data-ktwizard-type="action-submit">
+              Submit
+            </button>
+            <button
+              *ngIf="importDone"
+              routerLink="/operation/costumes"
+              class="btn btn-secondary btn-md btn-tall btn-wide kt-font-bold kt-font-transform-u">
+              OK
+            </button>
+            <button *ngIf="!importDone" [disabled]="loading || submitting || validating" class="btn btn-brand btn-md btn-tall btn-wide kt-font-bold kt-font-transform-u" data-ktwizard-type="action-next">
+              Next Step
+            </button>
+          </div>
+          <!--end: Form Actions -->
+    
+        </form>
+        <!--end: Form Wizard Form-->
+      </div>
+    </div>
+    <!--end: Wizard -->
+  </div>
+</div>

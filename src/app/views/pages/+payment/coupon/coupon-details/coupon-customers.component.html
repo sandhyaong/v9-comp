@@ -1,0 +1,82 @@
+<app-loading-spinner *ngIf="loadingData"></app-loading-spinner>
+
+<ng-container *ngIf="!loadingData">
+
+    <ng-container *ngIf="data?.length > 0 else emptyArr">
+      <perfect-scrollbar style="max-height: 250px;">
+        <div class="kt-datatable kt-datatable--default kt-datatable--brand kt-datatable--loaded">
+          <table class="kt-datatable__table">
+        
+            <thead class="kt-datatable__head" style="background: #f7fafc;">
+              <tr class="kt-datatable__row" style="left: 0px;">
+        
+                <th class="kt-datatable__cell">
+                  <span style="width: 200px;">
+                    Customer
+                  </span>
+                </th>
+                <th class="kt-datatable__cell">
+                  <span style="width: 200px;">
+                    Email
+                  </span>
+                </th>
+      
+              </tr>
+            </thead>
+        
+            <tbody class="kt-datatable__body">
+        
+              <tr *ngFor="let record of data" class="kt-datatable__row" style="left: 0px;">
+      
+                <td class="kt-datatable__cell">
+                  <span style="width: 200px;">
+                    <div class="kt-user-card-v2">
+                      <div class="kt-user-card-v2__pic">
+                        <img alt="photo" *ngIf="record.personalImagePath" [src]="record.personalImagePath">
+                        <ngx-avatar size="30" *ngIf="!record.personalImagePath" name="{{record.firstName + ' ' + record.lastName}}"></ngx-avatar>
+                      </div>
+                      <div class="kt-user-card-v2__details">
+                        <a class="kt-user-card-v2__name" href="javascript:;">{{ record.firstName + ' ' + record.lastName }}</a>
+                      </div>
+                    </div>
+                  </span>
+                </td>
+      
+                <td class="kt-datatable__cell">
+                  <span style="width: 200px;">{{ record.email }}</span>
+                </td>
+      
+              </tr>
+        
+            </tbody>
+        
+          </table>
+        
+          <!-- Pagination -->
+          <div class="card-body py-3" style="padding-left: 30px;" *ngIf="total && total > 0">
+        
+            <div class="row">
+              <div class="col-sm text-sm-left text-center pt-3">
+                <span class="text-muted" *ngIf="total">{{ 'LABEL.PAGE' | translate }} {{ currentPage }}
+                  {{ 'LABEL.OF' | translate }} {{ totalPages }}</span>
+              </div>
+              <div class="col-sm pt-3">
+                <ngb-pagination (pageChange)="getPage($event)" class="kt-pull-right" [collectionSize]="total"
+                  [(page)]="currentPage" [maxSize]="5" [rotate]="true" [boundaryLinks]="true">
+                </ngb-pagination>
+              </div>
+            </div>
+        
+          </div>
+          <!-- / Pagination -->
+        
+        </div>
+      </perfect-scrollbar>
+    </ng-container>
+
+    <ng-template #emptyArr>
+      <p style="font-weight: 600;" class="text-center">No customers</p>
+      <p class="text-center">No customers currently redeem this coupon</p>
+    </ng-template>
+
+</ng-container>

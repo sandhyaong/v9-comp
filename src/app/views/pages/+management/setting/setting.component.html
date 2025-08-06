@@ -1,0 +1,139 @@
+<app-loading-spinner *ngIf="loadingSetting"></app-loading-spinner>
+
+<div *ngIf="!loadingSetting" class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+  <div class="kt-portlet kt-portlet--mobile">
+      <div class="kt-portlet__body kt-portlet__body--fit" style="padding: 50px;">
+
+          <div class="kt-grid__item kt-grid__item--fluid">
+
+            <!--begin: Form Wizard Form-->
+            <form class="kt-form" id="kt_apps_projects_add_form">
+
+              <!--begin: Form Wizard Step 1-->
+              <div class="kt-wizard-v1__content">
+                <div class="kt-section kt-section--first">
+                  <div class="kt-wizard-v1__form">
+
+                    <div class="row">
+                      <div class="col-xl-12">
+                        <div class="kt-section__body">
+                    
+                          <form [formGroup]="objectForm">
+                    
+                            <div class="form-group row">
+                              <label class="col-xl-3 col-lg-3 col-form-label">Incorporation Year</label>
+                              <div class="col-lg-7 col-xl-7">
+                                <input 
+                                type="number"
+                                oninput="validity.valid||(value='');" step="1" min="0" 
+                                class="form-control" 
+                                placeholder=""
+                                formControlName="incorporationYear"
+                                [ngClass]="'is-' + (objectForm.controls['incorporationYear'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                                  <small class="invalid-feedback" *ngIf="isControlHasError('incorporationYear','required')">
+                                    {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                                  </small>
+                              </div>
+                            </div>
+                    
+                            <div class="form-group row">
+                              <label class="col-xl-3 col-lg-3 col-form-label">Show Prices</label>
+                              <div class="col-lg-9 col-xl-9">
+                                <div class="input-group">
+                                  <span class="kt-switch">
+                                    <label>
+                                      <input type="checkbox" formControlName="showPrices">
+                                      <span></span>
+                                    </label>
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div class="form-group row">
+                              <label class="col-xl-3 col-lg-3 col-form-label">Apply Min Payment</label>
+                              <div class="col-lg-9 col-xl-9">
+                                <div class="input-group">
+                                  <span class="kt-switch">
+                                    <label>
+                                      <input type="checkbox" formControlName="applyMinPayment">
+                                      <span></span>
+                                    </label>
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div class="form-group row" *ngIf="objectForm.value.applyMinPayment">
+                              <label class="col-xl-3 col-lg-3 col-form-label">Min Payment Value</label>
+                              <div class="col-lg-9 col-xl-9">
+                                <div class="input-group">
+                                  <div class="input-group-prepend"><span class="input-group-text">$</span></div>
+                                  <input 
+                                    type="number"
+                                    oninput="validity.valid||(value='');" step="0.0001" min="0" 
+                                    class="form-control" 
+                                    placeholder="0.00"
+                                    formControlName="minPaymentValue"
+                                    [ngClass]="'is-' + (objectForm.controls['minPaymentValue'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                                  <small class="invalid-feedback" *ngIf="isControlHasError('minPaymentValue','required')">
+                                    {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                                  </small>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div class="form-group row">
+                              <label class="col-xl-3 col-lg-3 col-form-label">Apply Fees</label>
+                              <div class="col-lg-9 col-xl-9">
+                                <div class="input-group">
+                                  <span class="kt-switch">
+                                    <label>
+                                      <input type="checkbox" formControlName="applyFees">
+                                      <span></span>
+                                    </label>
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                    
+                          </form>
+                    
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+              <!--end: Form Wizard Step 1-->
+
+              <!--begin: Form Actions -->
+              <div class="kt-portlet__foot"> 
+                <div class="kt-form__actions">
+                  <div class="row">
+                    <div class="col-xl-3"></div>
+                    <div class="col-xl-6">
+                      <button
+                        [disabled]="loading" 
+                        type="reset" 
+                        class="btn btn-brand" 
+                        [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+                        (click)="submitForm()"> Update Setting
+                      </button>&nbsp;
+                      <!-- <button [disabled]="loading" (click)="cancel()" type="button" class="btn btn-secondary">{{ 'BUTTON.CANCEL' | translate }}</button> -->
+                    </div>
+                    <div class="col-xl-3"></div>
+                  </div>
+                </div>
+              </div>
+              <!--end: Form Actions -->
+
+            </form>
+
+            <!--end: Form Wizard Form-->
+          </div>
+
+      </div>
+  </div>
+</div>

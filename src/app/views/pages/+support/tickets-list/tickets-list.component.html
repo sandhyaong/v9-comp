@@ -1,0 +1,207 @@
+<div class="kt-portlet">
+  <div class="row" style="padding: 25px;">
+    <div class="col-md-3">
+      <div class="form-row">
+        <label class="form-label">{{ 'INPUT.TYPE' | translate }}</label>
+        <ng-select style="width: 100%;" [(ngModel)]="filterDto.ticketTypeId">
+          <ng-option value="">
+            --All--
+          </ng-option>
+          <ng-option *ngFor="let option of (ticketTypesEnum | enumOptionlist: true)" [value]="option.key">
+            {{option.value}}
+          </ng-option>
+        </ng-select>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="form-row">
+        <label class="form-label">{{ 'INPUT.STATUS' | translate }}</label>
+        <ng-select style="width: 100%;" [(ngModel)]="filterDto.ticketStatusId">
+          <ng-option value="">
+            --All--
+          </ng-option>
+          <ng-option *ngFor="let option of (ticketStatusesEnum | enumOptionlist: true)" [value]="option.key">
+            {{option.value}}
+          </ng-option>
+        </ng-select>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="form-row">
+        <label class="form-label">{{ 'INPUT.REF_NUMBER' | translate }}</label>
+        <input type="text" class="form-control" [(ngModel)]="filterDto.refNumber">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="form-row pull-right">
+        <label class="form-label">&nbsp;</label>
+        <button [disabled]="loadingData" (click)="filter()" type="button"
+          class="btn btn-outline-brand btn-elevate" style="margin-top: 2rem;">
+          <i class="flaticon-search"></i>
+          {{ 'BUTTON.SEARCH' | translate }}
+        </button>
+        <button (click)="clearFilter()" [disabled]="loadingData" type="button" class="ml-2 btn btn-secondary"
+          style="margin-top: 2rem;"><i class="fa fa-undo"></i>
+          {{ 'BUTTON.RESET' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-loading-spinner *ngIf="loadingData"></app-loading-spinner>
+
+<div *ngIf="!loadingData">
+  <div class="row" *ngIf="data?.length > 0; else emptyArr">
+
+    <div class="col-xl-12 col-md-12"
+      *ngFor="let record of data | paginate: { id: 'server', itemsPerPage: perPage, currentPage: currentPage, totalItems: total }">
+      <!--begin:: Widgets/Blog-->
+      <div class="kt-portlet kt-portlet--height-fluid kt-widget19">
+
+        <div
+          class="kt-portlet__head kt-portlet__head--right kt-portlet__head--noborder  kt-ribbon kt-ribbon--clip kt-ribbon--left kt-ribbon--{{getRibbonClass(record.ticketStatusId)}}">
+          <div class="kt-ribbon__target" style="top: 12px;">
+            <span class="kt-ribbon__inner"></span>{{ ticketStatusesEnum[record.ticketStatusId] }}
+          </div>
+          <div style="cursor: pointer" class="kt-portlet__head-label">
+            <button placement="top" ngbTooltip="{{ 'SUPPORT.CLOSE_TICKET' | translate }}"
+              *ngIf="record.ticketStatusId != ticketStatusesEnum.Closed" type="button"
+              (click)="clickedTicket = record; open(closeModal, {centered: true, size: 'sm', backdrop: 'static', keyboard: false})"
+              class="btn btn-sm mr-5 btn-outline-success btn-elevate btn-circle btn-icon">
+              <i class="flaticon2-checkmark"></i>
+            </button>
+            <!-- <h3 class="kt-portlet__head-title ref-number" routerLink="/support/tickets/details/{{record.id}}">
+              {{record.refNumber}}</h3> -->
+          </div>
+        </div>
+
+        <div class="kt-portlet__body">
+          <div class="kt-widget19__wrapper">
+            <div class="kt-widget19__content">
+              <div class="kt-widget19__userpic">
+                <img [src]="record.creatorImage ? record.creatorImage : './assets/img/default.png'"
+                  style="width: 45px;height: 45px;object-fit: cover;" alt="">
+              </div>
+              <div class="kt-widget19__info">
+                <a href="javascript:;" class="kt-widget19__username">
+                  {{ record.creatorName }}
+                </a>
+                <span class="kt-widget19__time">
+                  {{ formatDate(record.createdOn) }}
+                </span>
+              </div>
+              <div (click)="clickedTicket = record; open(fileAttachmentModal)" style="cursor: pointer;"
+                class="kt-widget19__stats mr-5"
+                *ngIf="record?.ticketAttachmentDtos && record?.ticketAttachmentDtos.length > 0">
+                <span class="kt-widget19__number kt-font-brand">
+                  {{record?.ticketAttachmentDtos.length}}
+                </span>
+                <a href="javascript:;" class="kt-widget19__comment">
+                  {{ 'SUPPORT.ATTACHMENTS' | translate }}
+                </a>
+              </div>
+              <div style="cursor: pointer;" class="kt-widget19__stats"
+                routerLink="/support/tickets/details/{{record.id}}">
+                <span class="kt-widget19__number kt-font-brand">
+                  {{record.repliesCount}}
+                </span>
+                <a href="javascript:;" class="kt-widget19__comment">
+                  {{ 'SUPPORT.REPLIES' | translate }}
+                </a>
+              </div>
+            </div>
+            <read-more [text]="record.ticketInfo" [maxHeight]="115"></read-more>
+            <!-- <div 
+                              class="kt-widget19__text" 
+                              [innerHtml]="record.ticketInfo.length > 200 ? record.ticketInfo.split(0, 200) + '.....' : record.ticketInfo">
+                          </div> -->
+          </div>
+          <!-- <div class="kt-widget19__action" *ngIf="record.ticketInfo.length > 200">
+                          <a href="javascript:;" class="btn btn-sm btn-label-brand btn-bold">Read More...</a>
+                      </div> -->
+        </div>
+      </div>
+      <!--end:: Widgets/Blog-->
+    </div>
+
+    <!-- Pagination -->
+    <div class="col-xl-12 col-md-12" *ngIf="total && total > 0">
+      <div class="kt-portlet px-3">
+
+        <div class="row">
+          <div class="col-sm text-sm-left text-center pt-3">
+            <span class="text-muted" *ngIf="total">{{ 'LABEL.PAGE' | translate }} {{ currentPage }}
+              {{ 'LABEL.OF' | translate }} {{ totalPages }}</span>
+          </div>
+          <div class="col-sm pt-3">
+            <ngb-pagination (pageChange)="getPage($event)" class="kt-pull-right" [collectionSize]="total"
+              [(page)]="currentPage" [maxSize]="5" [rotate]="true" [boundaryLinks]="true">
+            </ngb-pagination>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <!-- / Pagination -->
+
+
+  </div>
+
+  <ng-template #emptyArr>
+    <div class="row">
+      <div class="col-xl-12 col-md-12">
+        <div class="kt-portlet card-body py-3 text-center" style="padding: 200px">
+          {{'LABEL.NO_DATA' | translate }}
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</div>
+
+
+
+<!-- CLose Modal template -->
+<ng-template #closeModal let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title">Notification</h4>
+    <button type="button" class="close" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body modal-new">
+    <h3>Are you sure ?</h3>
+    <p class="text-muted">Close the ticket if the problem is solved.</p>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary"
+      (click)="c('Close click')">{{ 'BUTTON.NO_CANCEL' | translate }}</button>
+    <button type="button" class="btn btn-success" [disabled]="loading"
+      [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+      (click)="closeTicket()">{{ 'BUTTON.YES_CLOSE' | translate }}</button>
+  </div>
+</ng-template>
+
+
+
+<!-- fileAttachmentModal Modal template -->
+<ng-template #fileAttachmentModal let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h5 class="modal-title">
+      {{ clickedTicket.refNumber }}
+    </h5>
+    <button type="button" class="close" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body modal-new">
+
+    <attachment [attchments]="clickedTicket?.ticketAttachmentDtos"></attachment>
+
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="c('Close click')">
+      {{ 'BUTTON.CANCEL' | translate }}
+    </button>
+  </div>
+</ng-template>

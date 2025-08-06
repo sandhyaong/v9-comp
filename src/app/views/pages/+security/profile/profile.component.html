@@ -1,0 +1,405 @@
+<app-loading-spinner *ngIf="loadingUser"></app-loading-spinner>
+
+
+<!-- begin:: Content -->
+<div *ngIf="!loadingUser" class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+
+  <!--Begin::App-->
+  <div class="kt-grid kt-grid--desktop kt-grid--ver kt-grid--ver-desktop kt-app">
+
+    <!--Begin:: App Aside Mobile Toggle-->
+    <button class="kt-app__aside-close" id="kt_user_profile_aside_close">
+      <i class="la la-close"></i>
+    </button>
+    <!--End:: App Aside Mobile Toggle-->
+
+    <!--Begin:: App Aside-->
+    <div class="kt-grid__item kt-app__toggle kt-app__aside" id="kt_user_profile_aside">
+
+      <!--begin:: Widgets/Applications/User/Profile1-->
+      <div class="kt-portlet ">
+        <div class="kt-portlet__head  kt-portlet__head--noborder">
+          <div class="kt-portlet__head-label">
+            <h3 class="kt-portlet__head-title">
+            </h3>
+          </div>
+        </div>
+        <div class="kt-portlet__body kt-portlet__body--fit-y">
+
+          <!--begin::Widget -->
+          <div class="kt-widget kt-widget--user-profile-1">
+
+            <div class="kt-widget__head">
+              <div class="kt-widget__media">
+                <img *ngIf="user?.personalImagePath" [src]="user?.personalImagePath" alt="image">
+                <ngx-avatar size="40" *ngIf="!user?.personalImagePath" [name]="user?.firstName && user?.lastName ? user?.firstName +' '+ user?.lastName : user?.email"></ngx-avatar>
+              </div>
+              <div class="kt-widget__content mt-2" *ngIf="user">
+                <div class="kt-widget__section">
+                  <a href="javascript:;" class="kt-widget__username">
+                    {{ user?.firstName && user?.lastName ? user?.firstName +' '+ user?.lastName : user?.email  }}
+                    <i class="flaticon2-correct kt-font-success"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="kt-widget__body mt-5">
+              <div class="kt-widget__items">
+                <a href="javascript:;" [ngClass]="curTab == 'info' ? 'kt-widget__item--active' : ''" (click)="curTab = 'info'" class="kt-widget__item">
+                  <span class="kt-widget__section">
+                    <span class="kt-widget__icon mr-2">
+                      <i class="flaticon-user-ok"></i>
+                    </span>
+                    <span class="kt-widget__desc">
+                        {{ 'PROFILE_PAGE.TAB.PERSONAL_INFO' | translate }}
+                    </span>
+                  </span>
+                </a>
+                <a 
+                  href="javascript:;" 
+                  [ngClass]="curTab == 'password' ? 'kt-widget__item--active' : ''" 
+                  (click)="curTab = 'password'" 
+                  class="kt-widget__item">
+
+                  <span class="kt-widget__section">
+                    <span class="kt-widget__icon mr-2">
+                      <i class="flaticon-security"></i>
+                    </span>
+                    <span class="kt-widget__desc">
+                      {{ 'PROFILE_PAGE.TAB.CHANGE_PASS' | translate }}
+                    </span>
+                  </span>
+                </a>
+                <a 
+                  href="javascript:;" 
+                  [ngClass]="curTab == 'email' ? 'kt-widget__item--active' : ''" 
+                  (click)="curTab = 'email'" 
+                  class="kt-widget__item"
+                  *ngIf="defaultSuperAdmin != user?.email">
+                  
+                  <span class="kt-widget__section">
+                    <span class="kt-widget__icon mr-2">
+                      <i class="flaticon2-new-email"></i>
+                    </span>
+                    <span class="kt-widget__desc">
+                        {{ 'PROFILE_PAGE.TAB.CHANGE_EMAIL' | translate }}
+                    </span>
+                  </span>
+                </a>
+                <a 
+                  href="javascript:;" 
+                  [ngClass]="curTab == 'phone' ? 'kt-widget__item--active' : ''" 
+                  (click)="curTab = 'phone'" 
+                  class="kt-widget__item">
+                  
+                  <span class="kt-widget__section">
+                    <span class="kt-widget__icon mr-2">
+                      <i class="flaticon2-phone"></i>
+                    </span>
+                    <span class="kt-widget__desc">
+                      Change Phone
+                    </span>
+                  </span>
+                </a>
+                <a 
+                  href="javascript:;" 
+                  [ngClass]="curTab == 'security' ? 'kt-widget__item--active' : ''" 
+                  (click)="curTab = 'security'" 
+                  class="kt-widget__item">
+                  
+                  <span class="kt-widget__section">
+                    <span class="kt-widget__icon mr-2">
+                      <i class="flaticon2-protected"></i>
+                    </span>
+                    <span class="kt-widget__desc">
+                      Security Settings
+                    </span>
+                  </span>
+                </a>
+              </div>
+            </div>
+
+          </div>
+
+          <!--end::Widget -->
+        </div>
+      </div>
+
+      <!--end:: Widgets/Applications/User/Profile1-->
+    </div>
+    <!--End:: App Aside-->
+
+    <!--Begin:: App Content-->
+    <div class="kt-grid__item kt-grid__item--fluid kt-app__content">
+      <div class="row">
+        <div class="col-xl-12">
+
+          <div class="kt-portlet" *ngIf="curTab != 'security' && curTab != 'phone'"> 
+
+            <div class="kt-portlet__head">
+              <div class="kt-portlet__head-label">
+                <h3 class="kt-portlet__head-title" *ngIf="curTab == 'info'">
+                  Personal Information
+                  <small>update your personal informaiton</small></h3>
+                <h3 class="kt-portlet__head-title" *ngIf="curTab == 'password'">
+                  Change Password 
+                  <small>change or reset your account password</small></h3>
+                <h3 class="kt-portlet__head-title" *ngIf="curTab == 'email'">
+                    {{ 'PROFILE_PAGE.TAB.CHANGE_EMAIL' | translate }}
+                 <small>{{ 'PROFILE_PAGE.TAB.CHANGE_EMAIL_TEXT' | translate }}</small></h3>
+              </div>
+            </div>
+
+            <div class="kt-form kt-form--label-right">
+
+              <!--Tab Body-->
+              <form [formGroup]="infoForm" *ngIf="curTab == 'info'">
+                <div class="kt-portlet__body">
+                  <div class="kt-section kt-section--first">
+                    <div class="kt-section__body">
+                      <div class="row">
+                        <label class="col-xl-3"></label>
+                        <div class="col-lg-9 col-xl-6">
+                          <h3 class="kt-section__title kt-section__title-sm">{{ 'PROFILE_PAGE.CUSTOMER_INFO' | translate }}:</h3>
+                        </div>
+                      </div>
+
+                      <div class="form-group row">
+                        <label class="col-xl-3 col-lg-3 col-form-label">{{ 'INPUT.AVATAR' | translate }}</label>
+                        <div class="col-lg-9 col-xl-6">
+                          <div class="kt-avatar kt-avatar--outline kt-avatar--circle" id="kt_apps_user_add_avatar">
+
+                            <img
+                              #imageTag
+                              class="kt-avatar__holder" 
+                              [src]="user?.personalImagePath ? user?.personalImagePath : './assets/img/default.png'">
+
+                            <label class="kt-avatar__upload" data-toggle="kt-tooltip" title="" data-original-title="Change avatar">
+                              <i class="fa fa-pen"></i>
+                              <input type="file" (change)="previewImage($event, imageTag)" name="profile_avatar" accept=".png, .jpg, .jpeg">
+                            </label>
+
+                            <span class="kt-avatar__cancel" data-toggle="kt-tooltip" title="" data-original-title="Cancel avatar">
+                              <i class="fa fa-times"></i>
+                            </span>
+                            
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="form-group row">
+                        <label class="col-xl-3 col-lg-3 col-form-label">{{ 'INPUT.FIRST_NAME' | translate }}</label>
+                        <div class="col-lg-9 col-xl-6">
+                            <input 
+                              formControlName="firstName"  
+                              type="text" 
+                              class="form-control"
+                              [ngClass]="'is-' + (infoForm.controls['firstName'].invalid && (infoForm.dirty || infoForm.touched) ? 'invalid' : '')">
+                            <small class="invalid-feedback" *ngIf="isControlHasError('firstName','required')">
+                              {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                            </small>
+                            <small class="invalid-feedback" *ngIf="isControlHasError('firstName','maxlength')">
+                              {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 30
+                            </small>
+                        </div>
+                      </div>
+
+                      <div class="form-group row">
+                        <label class="col-xl-3 col-lg-3 col-form-label">{{ 'INPUT.LAST_NAME' | translate }}</label>
+                        <div class="col-lg-9 col-xl-6">
+                          <input 
+                            formControlName="lastName" 
+                            type="text" 
+                            class="form-control"
+                            [ngClass]="'is-' + (infoForm.controls['lastName'].invalid && (infoForm.dirty || infoForm.touched) ? 'invalid' : '')">
+                          <small class="invalid-feedback" *ngIf="isControlHasError('lastName','required')">
+                            {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                          </small>
+                          <small class="invalid-feedback" *ngIf="isControlHasError('lastName','maxlength')">
+                              {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 30
+                          </small>
+                        </div>
+                      </div>
+
+                      <div class="form-group row">
+                        <label class="col-xl-3 col-lg-3 col-form-label">{{ 'INPUT.ADDRESS' | translate }}</label>
+                        <div class="col-lg-9 col-xl-6">
+                          <input 
+                            class="form-control" 
+                            type="text" 
+                            formControlName="address"
+                            [ngClass]="'is-' + (infoForm.controls['address'].invalid && (infoForm.dirty || infoForm.touched) ? 'invalid' : '')">
+                            <small class="invalid-feedback" *ngIf="isControlHasError('address','required')">
+                              {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                            </small>
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+                </div>
+              </form>
+
+              <form [formGroup]="passwordForm" *ngIf="curTab == 'password'">
+                <div class="kt-portlet__body">
+                  <div class="kt-section kt-section--first">
+                    <div class="kt-section__body">
+
+                      <div class="alert alert-solid-info alert-bold fade show kt-margin-t-20 kt-margin-b-40" role="alert">
+                        <div class="alert-icon"><i class="fa fa-exclamation-triangle"></i></div>
+                        <div class="alert-text">
+                            {{ 'PROFILE_PAGE.PASS_ROLES.TITLE' | translate }}
+                          <br>
+                          <ul>
+                            <li>{{ 'PROFILE_PAGE.PASS_ROLES.ROLE1' | translate }}</li>
+                            <li>{{ 'PROFILE_PAGE.PASS_ROLES.ROLE2' | translate }}</li>
+                            <li>{{ 'PROFILE_PAGE.PASS_ROLES.ROLE3' | translate }}</li>
+                            <li>{{ 'PROFILE_PAGE.PASS_ROLES.ROLE4' | translate }}</li>
+                            <li>{{ 'PROFILE_PAGE.PASS_ROLES.ROLE5' | translate }}</li>
+                          </ul>
+                          <br>
+                        </div>
+                        <div class="alert-close">
+                          <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true"><i class="la la-close"></i></span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="row">
+                        <label class="col-xl-3"></label>
+                        <div class="col-lg-9 col-xl-6">
+                          <h3 class="kt-section__title kt-section__title-sm">{{ 'PROFILE_PAGE.CHANGE_OR_RECOVER' | translate }}:</h3>
+                        </div>
+                      </div>
+
+                      <div class="form-group row">
+                        <label class="col-xl-3 col-lg-3 col-form-label">{{ 'INPUT.CURRENT_PASSWORD' | translate }}</label>
+                        <div class="col-lg-9 col-xl-6">
+                          <input 
+                            formControlName="oldPass"  
+                            type="password" 
+                            class="form-control"
+                            placeholder="{{ 'INPUT.CURRENT_PASSWORD' | translate }}"
+                            [ngClass]="'is-' + (passwordForm.controls['oldPass'].invalid && (passwordForm.dirty || passwordForm.touched) ? 'invalid' : '')">
+                          <small class="invalid-feedback" *ngIf="isControlHasError('oldPass','required')">
+                            {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                          </small>
+                          <a href="javascript:;" routerLink="/auth/forgot-password" class="kt-link kt-font-sm kt-font-bold kt-margin-t-5">
+                            {{ 'BUTTON.FORGET_PASSWORD' | translate }}
+                          </a>
+                        </div>
+                      </div>
+
+                      <div class="form-group row">
+                        <label class="col-xl-3 col-lg-3 col-form-label">{{ 'INPUT.NEW_PASSWORD' | translate }}</label>
+                        <div class="col-lg-9 col-xl-6">
+                          <input 
+                            formControlName="newPass"  
+                            type="password" 
+                            class="form-control"
+                            placeholder="{{ 'INPUT.NEW_PASSWORD' | translate }}"
+                            [ngClass]="'is-' + (passwordForm.controls['newPass'].invalid && (passwordForm.dirty || passwordForm.touched) ? 'invalid' : '')">
+                          <small class="invalid-feedback" *ngIf="isControlHasError('newPass','required')">
+                            {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                          </small>
+                          <small class="invalid-feedback" *ngIf="isControlHasError('newPass','minlength')">
+                            {{ 'VALIDATION.MIN_LENGTH_FIELD' | translate }} 3
+                          </small>
+                          <small class="invalid-feedback" *ngIf="isControlHasError('newPass','maxlength')">
+                            {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 100
+                          </small>
+                        </div>
+                      </div>
+
+                      <div class="form-group form-group-last row">
+                        <label class="col-xl-3 col-lg-3 col-form-label">{{ 'INPUT.VERIFY_PASSWORD' | translate }}</label>
+                        <div class="col-lg-9 col-xl-6">
+                          <input 
+                            formControlName="newPass2"  
+                            type="password" 
+                            class="form-control"
+                            placeholder="{{ 'INPUT.VERIFY_PASSWORD' | translate }}"
+                            [ngClass]="'is-' + (passwordForm.controls['newPass2'].invalid && (passwordForm.dirty || passwordForm.touched) ? 'invalid' : '')">
+                          <small class="invalid-feedback" *ngIf="isControlHasError('newPass','required')">
+                            {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                          </small>
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+                </div>
+              </form>
+
+              <form [formGroup]="emailForm" *ngIf="curTab == 'email'  && defaultSuperAdmin != user?.email">
+                <div class="kt-portlet__body">
+                  <div class="kt-section kt-section--first">
+                    <div class="kt-section__body">
+
+                      <div class="form-group row">
+                        <label class="col-xl-3 col-lg-3 col-form-label">{{ 'INPUT.EMAIL' | translate }}</label>
+                        <div class="col-lg-9 col-xl-6">
+                          <input 
+                            formControlName="email"  
+                            type="text" 
+                            class="form-control"
+                            [ngClass]="'is-' + (emailForm.controls['email'].invalid && (emailForm.dirty || emailForm.touched) ? 'invalid' : '')">
+                            <small class="invalid-feedback" *ngIf="isControlHasError('email','required')">
+                              {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                            </small>
+                            <small class="invalid-feedback" *ngIf="isControlHasError('email','email')">
+                              {{ 'VALIDATION.INVALID_FIELD' | translate }}
+                            </small>
+                            <small class="invalid-feedback" *ngIf="isControlHasError('email','minlength')">
+                              {{ 'VALIDATION.MIN_LENGTH_FIELD' | translate }} 3
+                            </small>
+                            <small class="invalid-feedback" *ngIf="isControlHasError('email','maxlength')">
+                              {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 320
+                            </small>
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+                </div>
+              </form>
+              <!--/ Tab Body-->
+
+
+              <div class="kt-portlet__foot" *ngIf="curTab != 'security' && curTab != 'phone'">
+                <div class="kt-form__actions">
+                  <div class="row">
+                    <div class="col-lg-3 col-xl-3">
+                    </div>
+                    <div class="col-lg-9 col-xl-9">
+                      <button 
+                        type="button" 
+                        class="btn btn-success"
+                        [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+                        [disabled]="loading"
+                        (click)="submit()">{{ 'BUTTON.UPDATE' | translate }}</button>&nbsp;
+                      <button type="reset" class="btn btn-secondary" [disabled]="loading">{{ 'BUTTON.CANCEL' | translate }}</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+
+          <kt-update-phone *ngIf="curTab == 'phone'"></kt-update-phone>
+          <kt-recovery-codes *ngIf="curTab == 'security'"></kt-recovery-codes>
+
+        </div>
+      </div>
+    </div>
+    <!--End:: App Content-->
+
+  </div>
+  <!--End::App-->
+  
+</div>
+<!-- end:: Content -->

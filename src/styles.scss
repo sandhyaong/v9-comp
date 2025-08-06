@@ -1,0 +1,154 @@
+/* You can add global styles to this file, and also import other style files */
+@import "assets/vendors/global/vendors.bundle.css";
+@import "~@angular/material/prebuilt-themes/indigo-pink.css";
+// @import "~material-design-icons/iconfont/material-icons.css";
+// @import "~highlight.js/styles/googlecode.css";
+@import '~highlight.js/styles/github.css';
+
+@import "~@ng-select/ng-select/themes/default.theme.css";
+
+// To fix aside on mobile view (make links clickable)
+.kt-aside-overlay {
+  display: none !important;
+}
+
+.taggedUserDisplay {
+  color: #009688 !important;
+  font-weight: 500 !important;
+}
+
+// table img
+.kt-user-card-v2 .kt-user-card-v2__pic img{
+  width: 30px !important;
+  height: 30px !important;
+  object-fit: cover !important;
+}
+
+// to hide sidenav on chaning the language
+.kt-aside--fixed .kt-aside {
+  z-index: 97 !important;
+}
+
+// hide scroll content inside tab body
+.mat-tab-body {
+  overflow: visible !important;
+}
+
+body {
+  overflow-x: hidden !important;
+}
+
+// hide bootstrap dropdown arrow globally 
+.dropdown-toggle::after {
+	display: none !important;
+}
+.modal-open {
+  overflow-x: hidden !important;
+}
+
+
+.mat-table__wrapper--dashboard .mat-table {
+	min-width: 600px!important;
+	width: 100% !important;
+}
+
+.position-static {
+	position: static;
+}
+
+.kt-datatable.kt-datatable--default {
+	margin-bottom: 0px !important;
+}
+
+.subheader {
+  position: inherit;
+  height: 54px;
+  transition: all 0.3s ease;
+  z-index: 90;
+  background-color: #fff;
+  box-shadow: 0px 10px 30px 0px rgba(82, 63, 105, 0.08);
+  margin: 0;
+  margin-bottom: 10px;
+  padding: 5px 25px;
+  .left-section {
+    float: left;
+    line-height: 3.5;
+    .title{
+      font-size: 1.2rem;
+      font-weight: 500;
+      color: #434349;
+      display: inline-block;
+    }
+    .desc{
+      font-size: 1rem;
+      font-weight: 500;
+      color: #959cb6;
+      display: inline-block;
+    }
+    .search {
+      display: inline-block;
+      width: auto;
+      input {
+        background: #f2f3f7;
+        border-color: #f2f3f7 !important;
+      }
+    }
+    .loading {
+      display: inline-block;
+      margin-left: 50px;
+      margin-bottom: 5px;
+    }
+  }
+  .right-section {
+    float: right;
+    line-height: 3.5;
+  }
+
+}
+
+.kt-datatable__cell {
+  font-weight: 400 !important;
+}
+
+// to show dropdown
+table.kt-datatable__table {
+  overflow: visible !important;
+}
+
+// modal-new
+.modal-body.modal-new {
+  background-color: #f7fafc; 
+  padding: 1.6rem;
+
+  .form-label {
+    font-weight: 600;
+    small {
+      font-size: 90%;
+    }
+  }
+
+}
+
+
+// ng select small
+.ng-select.custom .ng-control {
+  min-height: 20px !important;
+  height: 20px !important;
+}
+
+
+// Mat list selection
+.mat-pseudo-checkbox-checked {
+  background: #5d78ff !important;
+}
+// To make "Advanced search panel" shadow lighter
+.mat-expansion-panel {
+  box-shadow: 0 1px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.07), 0 1px 5px 0 rgba(0, 0, 0, 0.12) !important;
+}
+
+ejs-richtexteditor {
+  z-index: 1 !important;
+}
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }

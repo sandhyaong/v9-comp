@@ -1,0 +1,47 @@
+<!-- begin::Offcanvas Toolbar Quick Actions -->
+<div ktOffcanvas [options]="offcanvasOptions" id="kt_quick_panel" class="kt-quick-panel" [ngStyle]="{'overflow': 'hidden'}">
+	<a href="javascript:;" class="kt-quick-panel__close" id="kt_quick_panel_close_btn"><i class="flaticon2-delete"></i></a>
+	<div class="kt-quick-panel__nav">
+		<ul ngbNav #nav="ngbNav" class="nav nav-tabs nav-tabs-line nav-tabs-bold nav-tabs-line-3x nav-tabs-line-brand kt-notification-item-padding-x">
+		  <li class="nav-item" *ngbNavItem="'tab-id-1'">
+			<a class="nav-link" (click)="nav.select('tab-id-1')" role="tab">Notifications</a>
+		  </li>
+		  <li class="nav-item" *ngbNavItem="'tab-id-2'">
+			<a class="nav-link" (click)="nav.select('tab-id-2')" role="tab">Audit Logs</a>
+		  </li>
+		  <li class="nav-item" *ngbNavItem="'tab-id-3'">
+			<a class="nav-link" (click)="nav.select('tab-id-3')" role="tab">Settings</a>
+		  </li>
+		</ul>
+	  </div>
+	  <div [ngbNavOutlet]="nav" class="kt-quick-panel__content"></div>
+	  
+
+	<div class="kt-quick-panel__content">
+		<ul ngbNav #nav="ngbNav" class="nav nav-tabs">
+			<li [ngbNavItem]="'tab-id-1'">
+			  <a ngbNavLink>Tab 1</a>
+			  <ng-template ngbNavContent>
+				<!-- Content for tab 1 -->
+			  </ng-template>
+			</li>
+			<li [ngbNavItem]="'tab-id-2'">
+			  <a ngbNavLink>Tab 2</a>
+			  <ng-template ngbNavContent>
+				<!-- Content for tab 2 -->
+			  </ng-template>
+			</li>
+			<li [ngbNavItem]="'tab-id-3'">
+			  <a ngbNavLink>Tab 3</a>
+			  <ng-template ngbNavContent>
+				<!-- Content for tab 3 -->
+			  </ng-template>
+			</li>
+		  </ul>
+		  <div [ngbNavOutlet]="nav" class="tab-content">
+			<div class="tab-pane" [ngbNavOutlet]="nav"></div>
+		  </div>
+		  
+	</div>
+</div>
+<!-- end::Offcanvas Toolbar Quick Actions -->

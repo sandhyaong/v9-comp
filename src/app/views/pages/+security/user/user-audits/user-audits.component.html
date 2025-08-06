@@ -1,0 +1,10 @@
+<app-loading-spinner *ngIf="loadingUser"></app-loading-spinner>
+
+<mat-tab-group *ngIf="!loadingUser">
+  <mat-tab label="User Transactions">
+    <kt-user-transactions [userId]="userId"></kt-user-transactions>
+  </mat-tab>
+  <mat-tab label="User Role History">
+    <kt-user-role-history [userId]="userId"></kt-user-role-history>
+  </mat-tab>
+</mat-tab-group>

@@ -1,0 +1,218 @@
+<app-loading-spinner *ngIf="loadingUser"></app-loading-spinner>
+
+<div class="row" *ngIf="!loadingUser" style="padding: 50px;">
+  <div class="col-xl-12">
+    <div class="kt-section__body">
+
+
+      <form [formGroup]="userForm">
+
+        <div class="form-group row">
+          <label class="col-xl-3 col-lg-3 col-form-label">User Personal Image</label>
+          <div class="col-lg-9 col-xl-6">
+            <div class="kt-avatar kt-avatar--outline kt-avatar--circle" id="kt_apps_user_add_avatar">
+
+              <img
+                #imageTag 
+                class="kt-avatar__holder" 
+                [src]="userDto?.personalImagePath ? userDto?.personalImagePath : 'assets/img/default.png'">
+
+              <label class="kt-avatar__upload" data-toggle="kt-tooltip" title="" data-original-title="Change avatar">
+                <i class="fa fa-pen"></i>
+                <input type="file" (change)="previewImage($event, imageTag)" name="profile_avatar" accept=".png, .jpg, .jpeg">
+              </label>
+              <span class="kt-avatar__cancel" data-toggle="kt-tooltip" title="" data-original-title="Cancel avatar">
+                <i class="fa fa-times"></i>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group row">
+          <label class="col-xl-3 col-lg-3 col-form-label">{{ 'INPUT.FIRST_NAME' | translate }} <span *ngIf="validator('firstName')" style="color: red;">*</span></label>
+          <div class="col-lg-9 col-xl-9">
+            <input
+              placeholder="{{ 'INPUT.FIRST_NAME' | translate }}" 
+              class="form-control" 
+              type="text"
+              formControlName="firstName"
+              [ngClass]="'is-' + (userForm.controls['firstName'].invalid && (userForm.dirty || userForm.touched) ? 'invalid' : '')">
+              <small class="invalid-feedback" *ngIf="isControlHasError('firstName','required')">
+                {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+              </small>
+              <small class="invalid-feedback" *ngIf="isControlHasError('firstName','maxlength')">
+                {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 30
+              </small>
+          </div>
+        </div>
+
+        <div class="form-group row">
+          <label class="col-xl-3 col-lg-3 col-form-label">{{ 'INPUT.LAST_NAME' | translate }} <span *ngIf="validator('lastName')" style="color: red;">*</span></label>
+          <div class="col-lg-9 col-xl-9">
+            <input
+              placeholder="{{ 'INPUT.LAST_NAME' | translate }}" 
+              class="form-control" 
+              type="text"
+              formControlName="lastName"
+              [ngClass]="'is-' + (userForm.controls['lastName'].invalid && (userForm.dirty || userForm.touched) ? 'invalid' : '')">
+              <small class="invalid-feedback" *ngIf="isControlHasError('lastName','required')">
+                {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+              </small>
+              <small class="invalid-feedback" *ngIf="isControlHasError('lastName','maxlength')">
+                {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 30
+              </small>
+          </div>
+        </div>
+
+        <div class="form-group row">
+          <label class="col-xl-3 col-lg-3 col-form-label">Gender<span *ngIf="validator('gender')" style="color: red;">*</span></label>
+          <div class="col-lg-9 col-xl-9">
+            <div class="form-group">
+              <div class="kt-radio-inline">
+                <label class="kt-radio kt-radio--brand">
+                  <input type="radio" formControlName="gender" value="Male"> Male
+                  <span></span>
+                </label>
+                <label class="kt-radio kt-radio--brand">
+                  <input type="radio" formControlName="gender" value="Female"> Female
+                  <span></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div> 
+
+        <div class="form-group row">
+          <label class="col-xl-3 col-lg-3 col-form-label">{{ 'INPUT.EMAIL' | translate }} <span *ngIf="validator('email')" style="color: red;">*</span></label>
+          <div class="col-lg-9 col-xl-9">
+            <div class="input-group">
+              <div class="input-group-prepend"><span class="input-group-text"><i class="la la-at"></i></span></div>
+              <input
+                placeholder="{{ 'INPUT.EMAIL' | translate }}" 
+                class="form-control" 
+                type="text"
+                formControlName="email"
+                [ngClass]="'is-' + (userForm.controls['email'].invalid && (userForm.dirty || userForm.touched) ? 'invalid' : '')">
+                <small class="invalid-feedback" *ngIf="isControlHasError('email','required')">
+                  {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                </small>
+                <small class="invalid-feedback" *ngIf="isControlHasError('email','maxlength')">
+                  {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 320
+              </small>
+              <small class="invalid-feedback" *ngIf="isControlHasError('email','email')">
+                  {{ 'VALIDATION.INVALID_EMAIL' | translate }}
+              </small>
+            </div>
+          </div>
+        </div> 
+
+        <div class="form-group row">
+          <label class="col-xl-3 col-lg-3 col-form-label">Country <span *ngIf="validator('countryId')" style="color: red;">*</span></label>
+          <div class="col-lg-9 col-xl-9">
+            <ng-select style="width: 100%;" [items]="callingCodes" [multiple]="false" bindLabel="name"
+              bindValue="id" formControlName="countryId">
+  
+            <ng-template ng-label-tmp let-item="item" let-clear="clear">
+              <span class="ng-value-label">
+                <img [src]="item.flag" *ngIf="item.flag" width="20px" height="20px">
+                <ngx-avatar [style.display]="'inline-block'" size="20" *ngIf="!item.flag" name="{{item.name}}">
+                </ngx-avatar>
+                {{item.name}}
+              </span>
+              <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+            </ng-template>
+  
+            <ng-template ng-option-tmp let-item="item">
+              <img [src]="item.flag" *ngIf="item.flag" width="20px" height="20px">
+              <ngx-avatar [style.display]="'inline-block'" size="20" *ngIf="!item.flag" name="{{item.name}}"></ngx-avatar>
+              {{item.name}}
+            </ng-template>
+            </ng-select>
+          </div>
+        </div>
+
+        <div class="form-group row">
+          <label class="col-xl-3 col-lg-3 col-form-label">{{ 'INPUT.PHONE' | translate }} <span *ngIf="validator('phoneNumber')" style="color: red;">*</span></label>
+          <div class="col-lg-9 col-xl-9">
+
+            <div class="input-group">
+              <div class="input-group-prepend"><span class="input-group-text">{{ userForm.value.callingCode }}</span></div>
+              <input
+                placeholder="{{ 'INPUT.PHONE' | translate }}" 
+                class="form-control" 
+                type="text"
+                formControlName="phoneNumber"
+                [ngClass]="'is-' + (userForm.controls['phoneNumber'].invalid && (userForm.dirty || userForm.touched) ? 'invalid' : '')">
+                <small class="invalid-feedback" *ngIf="isControlHasError('phoneNumber','required')">
+                  {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                </small>
+                <small class="invalid-feedback" *ngIf="isControlHasError('phoneNumber','minlength')">
+                    {{ 'VALIDATION.MIN_LENGTH_FIELD' | translate }} 5
+                </small>
+                <small class="invalid-feedback" *ngIf="isControlHasError('phoneNumber','maxlength')">
+                    {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 15
+                </small>
+                <small class="invalid-feedback" *ngIf="isControlHasError('phoneNumber','pattern')">
+                    {{ 'VALIDATION.INVALID_PHONE' | translate }}
+                </small>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="form-group row">
+          <label class="col-xl-3 col-lg-3 col-form-label">Role <span *ngIf="validator('roleId')" style="color: red;">*</span></label>
+          <div class="col-lg-9 col-xl-9">
+            <div class="input-group">
+              <ng-select [multiple]="false" formControlName="roleId" style="width: 100%;">
+                <ng-container *ngFor="let option of (applicationRolesEnum| enumOptionlist: true)">
+                  <ng-option *ngIf="option.value != 'SuperAdmin'" [value]="option.key">
+                    {{option.value | humanize}}
+                  </ng-option>
+                </ng-container>
+              </ng-select>
+              <small class="invalid-feedback" *ngIf="isControlHasError('roleId','required')">
+                {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+              </small>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group row">
+          <label class="col-xl-3 col-lg-3 col-form-label">{{ 'INPUT.ADDRESS' | translate }} <span *ngIf="validator('address')" style="color: red;">*</span></label>
+          <div class="col-lg-9 col-xl-9">
+            <input
+              placeholder="{{ 'INPUT.ADDRESS' | translate }}" 
+              class="form-control" 
+              type="text"
+              formControlName="address"
+              [ngClass]="'is-' + (userForm.controls['address'].invalid && (userForm.dirty || userForm.touched) ? 'invalid' : '')">
+              <small class="invalid-feedback" *ngIf="isControlHasError('address','required')">
+                {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+              </small>
+              <small class="invalid-feedback" *ngIf="isControlHasError('address','maxlength')">
+                {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 200
+              </small>
+          </div>
+        </div>
+
+        <div class="form-group row" *ngIf="!selfRegistration">
+          <label class="col-xl-3 col-lg-3 col-form-label">Is Active</label>
+          <div class="col-lg-9 col-xl-9">
+            <div class="input-group">
+              <span class="kt-switch">
+                <label>
+                  <input type="checkbox" formControlName="isActive">
+                  <span></span>
+                </label>
+              </span>
+            </div>
+          </div>
+        </div>
+
+      </form>
+
+
+    </div>
+  </div>
+</div>

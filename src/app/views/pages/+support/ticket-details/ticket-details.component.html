@@ -1,0 +1,213 @@
+<app-loading-spinner *ngIf="loadingTicket"></app-loading-spinner>
+
+<!--Begin:: App Content-->
+<div *ngIf="!loadingTicket" class="kt-grid__item kt-grid__item--fluid kt-app__content" id="kt_chat_content">
+  <div class="kt-chat">
+    <div class="kt-portlet kt-portlet--head-lg kt-portlet--last">
+
+      <div class="kt-portlet__head kt-portlet__head--noborder kt-portlet__head--right kt-ribbon kt-ribbon--clip kt-ribbon--left kt-ribbon--{{getRibbonClass(ticketDto.ticketStatusId)}}">
+          <div class="kt-ribbon__target" style="top: 12px;">
+              <span class="kt-ribbon__inner"></span>{{ ticketStatusesEnum[ticketDto.ticketStatusId] }}
+          </div>
+          <div class="kt-portlet__head-label">
+              <button placement="top" ngbTooltip="{{ 'SUPPORT.CLOSE_TICKET' | translate }}" *ngIf="ticketDto.ticketStatusId != ticketStatusesEnum.Closed" type="button" (click)="open(closeModal)" class="btn btn-sm mr-5 btn-outline-success btn-elevate btn-circle btn-icon">
+                  <i class="flaticon2-checkmark"></i>
+              </button>
+              <h3 class="kt-portlet__head-title">{{ticketDto.refNumber}}</h3>
+          </div>
+      </div>
+        
+      <div class="kt-portlet__head" style="padding-bottom: 15px;">
+        <div class="kt-chat__head ">
+
+          <div class="kt-chat__left">
+            <read-more [text]="ticketDto.ticketInfo" [maxHeight]="93"></read-more>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="kt-portlet__body">
+        <div class="kt-scroll kt-scroll--pull" data-mobile-height="300">
+
+          <div class="kt-chat__messages" *ngIf="replies && replies.length > 0; else emptyReplies">
+
+            <ng-container *ngFor="let record of replies">
+
+              <div class="kt-chat__message" *ngIf="record.repliedBySupport; else youTemplate">
+                <div class="kt-chat__user">
+                  <span class="kt-userpic kt-userpic--circle kt-userpic--sm">
+                    <img [src]="record.creatorImage ? record.creatorImage : './assets/img/default.png'" alt="image">
+                  </span>
+                  <a href="javascript:;" class="kt-chat__username">{{ record.creatorName }}</a>
+                  <span class="kt-chat__datetime">{{ formatDateTime(record.createdOn) }}</span>
+                </div>
+                <div class="kt-chat__text kt-bg-light-success">
+
+                  <read-more [text]="record.replyInfo" [maxHeight]="115"></read-more>
+
+                  <div *ngIf="record?.ticketReplyAttachmentDtos?.length > 0" (click)="clickedReply = record; open(fileAttachmentModal)" style="cursor: pointer; color: blue; margin-top: 10px;">
+                    <i class="flaticon-attachment"></i>
+                    <span style="font-size: 13px; margin-left: 10px;">{{ 'SUPPORT.ATTACHMENTS' | translate }}</span>
+                  </div>
+
+                </div>
+              </div>
+  
+              <ng-template #youTemplate>
+                <div class="kt-chat__message kt-chat__message--right">
+                  <div class="kt-chat__user">
+                    <span class="kt-chat__datetime">{{ formatDateTime(record.createdOn) }}</span>
+                    <a href="javascript:;" class="kt-chat__username">You</a>
+                    <span class="kt-userpic kt-userpic--circle kt-userpic--sm">
+                      <img [src]="record.creatorImage ? record.creatorImage : './assets/img/default.png'" alt="image">
+                    </span>
+                  </div>
+                  <div class="kt-chat__text kt-bg-light-brand">
+                      <read-more [text]="record.replyInfo" [maxHeight]="115"></read-more>
+
+                      <div *ngIf="record?.ticketReplyAttachmentDtos?.length > 0" (click)="clickedReply = record; open(fileAttachmentModal)" style="cursor: pointer; color: blue; margin-top: 10px;">
+                        <i class="flaticon-attachment"></i>
+                        <span style="font-size: 13px; margin-left: 10px;">{{ 'SUPPORT.ATTACHMENTS' | translate }}</span>
+                      </div>
+
+                  </div>
+                </div>
+              </ng-template>
+
+            </ng-container>
+
+
+          </div>
+
+          <ng-template #emptyReplies>
+            <h3 class="text-center">{{ 'SUPPORT.NO_REPLIES' | translate }}</h3>
+          </ng-template>
+
+        </div>
+      </div>
+
+      <div *ngIf="ticketDto.ticketStatusId != ticketStatusesEnum.Closed">
+
+        <div class="kt-portlet__foot" style="padding: 25px !important">
+          <div class="kt-chat__input">
+  
+            <div class="kt-chat__editor">
+              <ejs-richtexteditor id="iframeRTE" [(value)]="ticketReplyDto.replyInfo" [toolbarSettings]="tools"></ejs-richtexteditor>
+              <!-- <textarea style="height: 50px" [(ngModel)]="ticketReplyDto.replyInfo" placeholder="Type your reply here..."></textarea> -->
+            </div>
+  
+          </div>
+        </div>
+        
+        <div class="row" style="padding: 50px; width: 70%;">
+          <div class="col-md-12">
+        
+            <div class="custom-file">
+              <input type="file" class="custom-file-input" id="customFile" multiple (change)="saveFilesToVariable($event)" accept="image/*, .docx,.doc,.pdf,.txt">
+              <label class="custom-file-label selected" for="customFile"></label>
+            </div>
+        
+            <perfect-scrollbar style="max-height: 280px;" [config]="config">
+                <div class="kt-widget4 mt-5">
+      
+                <ng-container *ngFor="let file of ticketReplyDto.ticketReplyAttachmentDtos; let i = index">
+      
+                  <div class="kt-widget4__item" *ngIf="!file.isDeleted">
+      
+                    <div class="kt-widget4__pic kt-widget4__pic--pic">
+                      <img [src]="getIconForFileType(file.extensionFormat)" alt="">
+                    </div>
+                    <div class="kt-widget4__info">
+                      <a href="javascript:;" class="kt-widget4__username">{{ file.attachmentName }} </a>
+                      <p class="kt-widget4__text">
+                        {{ getReadableFileSize(file.attachmentSize) }}
+                      </p>
+                    </div>
+                    <a href="javascript:;" (click)="removeFile(file)" class="btn btn-sm btn-label-brand btn-bold">Remove</a>
+                  </div>
+      
+                </ng-container>
+      
+              </div>
+            </perfect-scrollbar>
+            
+          </div>
+        </div>
+  
+        <div class="kt-portlet__foot" *ngxPermissionsOnly="['CreateReply']">
+          <div class="kt-form__actions">
+            <div class="row" style="padding: 25px;">
+  
+              <div class="col-md-6">
+                <div class="kt-pull-right">
+                    <button
+                      style="width: 120px;"
+                      [disabled]="loading" 
+                      type="reset" 
+                      class="btn btn-brand" 
+                      [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+                      (click)="sendData()">{{ 'BUTTON.SEND' | translate }}</button>&nbsp;
+                    <button [disabled]="loading" routerLink="/support/tickets" type="button" class="btn btn-secondary">{{ 'BUTTON.CANCEL' | translate }}</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+<!--End:: App Content-->
+
+
+
+
+<!-- fileAttachmentModal Modal template -->
+<ng-template #fileAttachmentModal let-c="close" let-d="dismiss">
+    <div class="modal-header">
+        <h5 class="modal-title">
+            {{ticketDto?.refNumber}}
+        </h5>
+        <button type="button" class="close" aria-label="Close" (click)="d('Cross click')">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body modal-new">
+
+      <attachment [attchments]="clickedReply?.ticketReplyAttachmentDtos"></attachment>
+
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="c('Close click')">
+          {{ 'BUTTON.CANCEL' | translate }}
+        </button>
+    </div>
+</ng-template>
+
+
+<!-- CLose Modal template -->
+<ng-template #closeModal let-c="close" let-d="dismiss">
+    <div class="modal-header">
+        <h4 class="modal-title">{{ticketDto?.refNumber}}</h4>
+        <button type="button" class="close" aria-label="Close" (click)="d('Cross click')">
+        <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body modal-new">
+        <i class="flaticon2-attention text-success" style="font-size: 100px; text-align: center"></i>
+        <h3>{{ 'SUPPORT.CLOSE_TICKET_TITLE' | translate }}</h3>
+        <p class="text-muted">{{ 'SUPPORT.CLOSE_TICKET_TEXT' | translate }}</p>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="c('Close click')">{{ 'BUTTON.NO_CANCEL' | translate }}</button>
+        <button 
+            type="button" 
+            class="btn btn-success"
+            [disabled]="loading"
+            [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}" 
+            (click)="closeTicket()">{{ 'BUTTON.YES_CLOSE' | translate }}</button>
+    </div>
+</ng-template>

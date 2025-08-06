@@ -1,0 +1,67 @@
+.kt-widget__label .kt-widget__value {
+  color: #48465b !important;
+  font-weight: 600 !important;
+  font-size: 1.2rem !important;
+}
+
+.kt-widget__item {
+  margin: 0 !important;
+  margin-right: 7% !important;
+}
+
+
+.attach-image-container {
+  img {
+    border-radius: 8%;
+    width: 100%;
+    // max-width: 100px;
+    height: 100px;
+    object-fit: cover;
+    margin-right: 20px;
+  }
+
+  .delete {
+    color: red;
+    right: 32%;
+    border-radius: 50%;
+    cursor: pointer;
+    text-align: center;
+    height: 30px;
+    width: 30px;
+    position: absolute;
+    background: #ffffff69;
+    padding: 10px;
+    line-height: 1;
+    font-size: 10px
+  }
+}
+
+.attach-file-container {
+
+  .attach-file {
+    border-bottom: 1px dashed #ebedf2;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+
+    img {
+      width: 32.5px;
+      height: 32.5px;
+      margin-right: 10px;
+    }
+  
+    a {
+      color: #595d6e !important;
+      font-size: 1rem !important;
+      font-weight: 500 !important;
+      padding-right: 1.25rem !important;
+      flex-grow: 1 !important;
+      transition: color 0.3s ease !important;
+    }
+    a:hover {
+      color: #5d78ff !important;
+      transition: color 0.3s ease !important;
+    }
+
+  }
+
+}

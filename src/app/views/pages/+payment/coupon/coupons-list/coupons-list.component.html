@@ -1,0 +1,302 @@
+<div class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+
+  <div class="kt-portlet kt-portlet--mobile">
+    <div class="kt-portlet__body kt-portlet__body--fit">
+  
+      <div class="subheader">
+        <div class="left-section">
+          <h3 class="desc" *ngIf="selectedIds?.length == 0">{{ total }} {{ 'LABEL.TOTAL' | translate }}</h3>
+          <h3 class="desc" *ngIf="selectedIds?.length > 0">{{ selectedIds?.length }} {{ 'LABEL.SELECTED' | translate }}:
+          </h3>
+          <!-- <div *ngIf="selectedIds?.length == 0"
+            class="kt-input-icon kt-input-icon--right kt-subheader__search ml-5 search">
+            <input type="text" class="form-control form-control-sm" placeholder="{{ 'LABEL.SEARCH' | translate }}"
+              [(ngModel)]="filterDto.name" (keyup.enter)="filter()">
+            <span (click)="filter()" class="kt-input-icon__icon kt-input-icon__icon--right"
+              style="line-height: 2.5; cursor: pointer;">
+              <i class="flaticon2-search-1"></i>
+            </span>
+          </div> -->
+          <div class="loading" *ngIf="loadingData">
+            <div class="kt-spinner kt-spinner--right kt-spinner--lg kt-spinner--dark"> </div>
+          </div>
+        </div>
+        <div class="right-section">
+          
+        </div>
+      </div>
+      
+      <div class="kt-datatable kt-datatable--default kt-datatable--brand kt-datatable--loaded">
+        <table class="kt-datatable__table">
+  
+          <thead class="kt-datatable__head">
+            <tr class="kt-datatable__row" style="left: 0px;">
+              <th class="kt-datatable__cell">
+                <span style="width: 110px;">
+                  Coupon
+                </span>
+              </th>
+              <th class="kt-datatable__cell">
+                <span style="width: 90px;">
+                  Code
+                </span>
+              </th>
+              <th class="kt-datatable__cell">
+                <span style="width: 130px;">
+                  Terms
+                </span>
+              </th>
+              <th class="kt-datatable__cell">
+                <span style="width: 100px;">
+                  Redemptions
+                </span>
+              </th>
+              <th class="kt-datatable__cell">
+                <span style="width: 150px;">
+                  Expires
+                </span>
+              </th>
+              <th class="kt-datatable__cell" *ngxPermissionsOnly="['SuperAdmin', 'LocalAdmin']">
+                <span style="width: 80px;">{{ 'INPUT.ACTIONS' | translate }}</span>
+              </th>
+            </tr>
+          </thead>
+  
+          <tbody class="kt-datatable__body">
+  
+            <ng-container *ngIf="data; let res">
+              <ng-container *ngIf="res.length > 0; else emptyArr">
+  
+                <ng-container
+                  *ngFor="let record of res | paginate: { id: 'server', itemsPerPage: perPage, currentPage: currentPage, totalItems: total }">
+                  <tr class="kt-datatable__row" style="left: 0px;">
+  
+                    <td class="kt-datatable__cell">
+                      <span style="width: 110px;">
+                        {{ record.name }}
+                      </span>
+                    </td>
+
+                    <td class="kt-datatable__cell">
+                      <span style="width: 90px;">
+                        {{ record.id }}
+                      </span>
+                    </td>
+  
+                    <td class="kt-datatable__cell">
+                      <span style="width: 130px;" *ngIf="record.percentOff">
+                          <span style="color: cadetblue;">{{record.percentOff +'%'}}</span> {{' off ' + record.duration}} 
+                      </span>
+                      <span style="width: 130px;" *ngIf="!record.percentOff">
+                          <span style="color: cadetblue;">{{ formatPrice(record?.amountOff, record?.currency) }}</span> {{' off ' + record.duration}}
+                      </span>
+                    </td>
+  
+                    <td class="kt-datatable__cell">
+                      <span style="width: 100px;">
+                        {{ record.timesRedeemed || '0' }} <span *ngIf="record.maxRedemptions">/{{record.maxRedemptions || '0'}}</span>
+                      </span>
+                    </td>
+  
+                    <td class="kt-datatable__cell">
+                      <span style="width: 150px;">{{ formatDateTime(record.redeemBy) || '-' }}</span>
+                    </td>
+  
+                    <td class="kt-datatable__cell" *ngxPermissionsOnly="['SuperAdmin', 'LocalAdmin']">
+                      <span style="width: 80px; overflow: visible;">
+                        <div ngbDropdown [placement]="'bottom-right'" class="dropdown">
+                          <a ngbDropdownToggle href="javascript:;"
+                            class="dropdown-toggle btn btn-sm btn-clean btn-icon btn-icon-md">
+                            <i class="flaticon-more-1"></i>
+                          </a>
+                          <div ngbDropdownMenu class="dropdown-menu dropdown-menu-fit">
+                            <ul class="kt-nav">
+                              
+                              <li class="kt-nav__item" *ngxPermissionsOnly="['SuperAdmin', 'LocalAdmin']" routerLink="/payment/coupons/details/{{record.id}}">
+                                <a href="javascript:;" class="kt-nav__link">
+                                  <i class="kt-nav__link-icon flaticon2-expand"></i>
+                                  <span class="kt-nav__link-text">
+                                    Details
+                                  </span>
+                                </a>
+                              </li>
+                              <li class="kt-nav__item" *ngxPermissionsOnly="['SuperAdmin', 'LocalAdmin']">
+                                <a href="javascript:;" class="kt-nav__link"
+                                (click)="setFormValue(record); open(updateModal, {centered: true, backdrop: 'static', keyboard: false});">
+                                  <i class="kt-nav__link-icon flaticon2-pen"></i>
+                                  <span class="kt-nav__link-text">{{ 'BUTTON.UPDATE' | translate }}</span>
+                                </a>
+                              </li>
+                              <!-- <li class="kt-nav__item" *ngxPermissionsOnly="['SuperAdmin', 'LocalAdmin']">
+                                <a href="javascript:;" class="kt-nav__link"
+                                  (click)="singleDeletion = true; clickedRecordId = record.id; open(deleteModal, {centered: true, size: 'sm', backdrop: 'static', keyboard: false});">
+                                  <i class="kt-nav__link-icon flaticon-delete"></i>
+                                  <span class="kt-nav__link-text">{{ 'BUTTON.DELETE' | translate }}</span>
+                                </a>
+                              </li> -->
+
+                            </ul>
+                          </div>
+                        </div>
+  
+                      </span>
+                    </td>
+  
+                  </tr>
+                </ng-container>
+  
+              </ng-container>
+  
+              <ng-template #emptyArr>
+                <tr>
+                  <td style="padding: 20px;">{{'LABEL.NO_DATA' | translate }}</td>
+                </tr>
+              </ng-template>
+            </ng-container>
+  
+          </tbody>
+  
+        </table>
+  
+        <!-- Pagination -->
+        <div class="card-body py-3" style="padding-left: 30px;" *ngIf="total && total > 0">
+  
+          <div class="row">
+            <div class="col-sm text-sm-left text-center pt-3">
+              <span class="text-muted" *ngIf="total">{{ 'LABEL.PAGE' | translate }} {{ currentPage }}
+                {{ 'LABEL.OF' | translate }} {{ totalPages }}</span>
+            </div>
+            <div class="col-sm pt-3">
+              <ngb-pagination (pageChange)="getPage($event)" class="kt-pull-right" [collectionSize]="total"
+                [(page)]="currentPage" [maxSize]="5" [rotate]="true" [boundaryLinks]="true">
+              </ngb-pagination>
+            </div>
+          </div>
+  
+        </div>
+        <!-- / Pagination -->
+  
+      </div>
+  
+    </div>
+  </div>
+  
+</div>
+  
+
+
+<!-- Delete Modal template -->
+<ng-template #deleteModal let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title">Delete coupon</h4>
+    <button type="button" class="close" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body modal-new">
+    <p style="font-size: 14px;
+    font-weight: 400;">Deleting this coupon will not affect discounts for customers who have already redeemed the coupon, but new redemptions of the coupon won't be allowed.</p>
+    <p class="text-muted" style="font-size: 14px;
+    font-weight: 500;" >Are you sure you want to delete this coupon? This can't be undone.</p>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-sm btn-secondary"
+      (click)="c('Close click')">Cancel</button>
+    <button type="button" class="btn btn-sm btn-danger" [disabled]="loading"
+      [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+      (click)="deleteSingle()">Delete coupon</button>
+  </div>
+</ng-template>
+
+<!-- Update Modal template -->
+<ng-template #updateModal let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h5 class="modal-title">
+      Update coupon details
+    </h5>
+    <button type="button" class="close" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body modal-new">
+
+    <app-loading-spinner *ngIf="loadingDetails"></app-loading-spinner>
+
+    <form [formGroup]="objectForm" *ngIf="!loadingDetails">
+
+      <div class="form-row">
+        <label class="form-label">
+          Name
+          <br>
+          <small>This will appear on customers' receipts and invoices.</small>
+        </label>
+        <input type="text" class="form-control"
+          [ngClass]="'is-' + (objectForm.controls['name'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')"
+          placeholder="name" formControlName="name">
+        <small class="invalid-feedback" *ngIf="isControlHasError('name','required')">
+          {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+        </small>
+        <small class="invalid-feedback" *ngIf="isControlHasError('name','maxlength')">
+          {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 30
+        </small>
+      </div>
+
+      <!--Customers-->
+      <div class="form-row mt-5">
+
+        <div class="col-md-12">
+          <div class="form-group">
+            <label>The users who can use this coupon</label>
+            <div class="kt-checkbox-list">
+              <label class="kt-checkbox kt-checkbox--brand">
+                <input type="checkbox" formControlName="forAllActiveUsers" name="type"> 
+                All active users can use this coupon
+                <span></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-12" *ngIf="!objectForm.value.forAllActiveUsers">
+          <div class="form-row">
+            <label class="form-label">Users</label>
+            <ng-select style="width: 100%;" [items]="users$ | async" [multiple]="true"
+            bindLabel="name" bindValue="id" formControlName="customersIds">
+
+            <ng-template ng-label-tmp let-item="item" let-clear="clear">
+              <span class="ng-value-label">
+                <img [src]="item.personalImagePath" *ngIf="item.personalImagePath" width="20px"
+                  height="20px">
+                <ngx-avatar [style.display]="'inline-block'" size="20"
+                  *ngIf="!item.personalImagePath" name="{{item.name}}">
+                </ngx-avatar>
+                {{item.name}}
+              </span>
+              <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+            </ng-template>
+
+            <ng-template ng-option-tmp let-item="item">
+              <img [src]="item.personalImagePath" *ngIf="item.personalImagePath" width="20px"
+                height="20px">
+              <ngx-avatar [style.display]="'inline-block'" size="20" *ngIf="!item.personalImagePath"
+                name="{{item.name}}"></ngx-avatar>
+              {{item.name}}
+            </ng-template>
+          </ng-select>
+          </div>
+        </div>
+
+      </div>
+
+    </form>
+
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary"
+      (click)="c('Close click')">Cancel</button>
+    <button [disabled]="loading" type="button" class="btn btn-primary"
+      [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+      (click)="updateCoupon()">Update coupon
+    </button>
+  </div>
+</ng-template>

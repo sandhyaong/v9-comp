@@ -1,0 +1,139 @@
+<app-loading-spinner *ngIf="loadingUser"></app-loading-spinner>
+
+<div class="kt-portlet" *ngIf="!loadingUser"> 
+
+  <div class="kt-portlet__head">
+    <div class="kt-portlet__head-label">
+      <h3 class="kt-portlet__head-title" >
+        Change phone number 
+        <small> </small></h3>
+    </div>
+  </div>
+
+  <div class="kt-portlet__body">
+
+    <form [formGroup]="phoneForm">
+      <div class="kt-portlet__body">
+        <div class="kt-section kt-section--first">
+          <div class="kt-section__body">
+            
+            <div class="alert alert-outline-danger fade show" role="alert" *ngIf="!user.phoneNumberConfirmed">
+              Your phone number is not verifed. <strong style="cursor: pointer;" (click)="sendPhoneVerificationCode()">Verify now!</strong>.
+            </div>
+
+            <div class="form-group">
+              <label>Enter your phone number and we'll text you to enter a verification code.</label>
+
+              <ng-select style="width: 100%;" [items]="(callingCodes$ | async)" [multiple]="false" bindLabel="name"
+                bindValue="callingCode" formControlName="callingCode">
+      
+                <ng-template ng-label-tmp let-item="item" let-clear="clear">
+                  <span class="ng-value-label">
+                    <img [src]="item.flag" *ngIf="item.flag" width="20px" height="20px">
+                    <ngx-avatar [style.display]="'inline-block'" size="20" *ngIf="!item.flag" name="{{item.name}}">
+                    </ngx-avatar>
+                    {{item.name}}
+                  </span>
+                  <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+                </ng-template>
+      
+                <ng-template ng-option-tmp let-item="item">
+                  <img [src]="item.flag" *ngIf="item.flag" width="20px" height="20px">
+                  <ngx-avatar [style.display]="'inline-block'" size="20" *ngIf="!item.flag" name="{{item.name}}"></ngx-avatar>
+                  {{item.name}}
+                </ng-template>
+              </ng-select>
+
+              <div class="input-group mt-2">
+                <div class="input-group-prepend"><span class="input-group-text">{{ phoneForm.value.callingCode }}</span></div>
+                <input 
+                  formControlName="phone" 
+                  type="text" 
+                  class="form-control"
+                  [ngClass]="'is-' + (phoneForm.controls['phone'].invalid && (phoneForm.dirty || phoneForm.touched) ? 'invalid' : '')">
+                <small class="invalid-feedback" *ngIf="isControlHasError('phone','required')">
+                  {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                </small>
+                <small class="invalid-feedback" *ngIf="isControlHasError('phone','required')">
+                  {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                </small>
+                <small class="invalid-feedback" *ngIf="isControlHasError('phone','minlength')">
+                    {{ 'VALIDATION.MIN_LENGTH_FIELD' | translate }} 5
+                </small>
+                <small class="invalid-feedback" *ngIf="isControlHasError('phone','maxlength')">
+                    {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 15
+                </small>
+                <small class="invalid-feedback" *ngIf="isControlHasError('phone','pattern')">
+                    {{ 'VALIDATION.INVALID_PHONE' | translate }}
+                </small>
+              </div>
+
+            </div>
+
+            <div class="form-group" *ngIf="codeIsSent" style="width: 40%;">
+              <label>
+                Verification code 
+              </label>
+              <input 
+                placeholder="Enter the 6-digit code"
+                formControlName="verificationCode" 
+                type="text" 
+                class="form-control"
+                [ngClass]="'is-' + (phoneForm.controls['verificationCode'].invalid && (phoneForm.dirty || phoneForm.touched) ? 'invalid' : '')">
+              <small class="invalid-feedback" *ngIf="isControlHasError('verificationCode','required')">
+                {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+              </small>
+              <small class="invalid-feedback" *ngIf="isControlHasError('verificationCode','minlength')">
+                {{ 'VALIDATION.MIN_LENGTH_FIELD' | translate }} 4
+              </small>
+            </div>
+
+            <p *ngIf="codeIsSent">
+              Didn't receive a code?
+              <a href="javascript:;" class="kt-widget__value kt-font-brand kt-font-bold" (click)="sendPhoneVerificationCode()">send a new code</a>
+            </p>
+            
+          </div>
+        </div>
+      </div>
+    </form>
+    
+  </div>
+
+  <div class="kt-form kt-form--label-right">
+
+    <div class="kt-portlet__foot">
+      <div class="kt-form__actions">
+        <div class="row">
+          <div class="col-lg-3 col-xl-3">
+          </div>
+          <div class="col-lg-9 col-xl-9">
+
+            <button
+              *ngIf="!codeIsSent" 
+              type="button" 
+              class="btn btn-brand"
+              [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+              [disabled]="loading"
+              (click)="sendPhoneVerificationCode()">Send code verification</button>
+
+            <button
+              *ngIf="codeIsSent"  
+              type="button" 
+              class="btn btn-success"
+              [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+              [disabled]="loading"
+              (click)="updatePhone()">Verify and update</button>
+
+            <button type="reset" class="btn btn-secondary ml-2" [disabled]="loading">{{ 'BUTTON.CANCEL' | translate }}</button>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+    
+  

@@ -1,0 +1,159 @@
+<div class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+
+  <div class="mb-4">
+    <mat-accordion>
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title>
+            Advanced Search
+          </mat-panel-title>
+          <mat-panel-description>
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+
+        <div class="form-group row">
+          <div class="col-lg-3">
+            <label>Type:</label>
+            <ng-select appendTo="body" [multiple]="false" [(ngModel)]="filterDto.forReveller" name="forReveller"
+              style="width: 100%;">
+              <ng-option [value]="true">Reveller</ng-option>
+              <ng-option [value]="false">Other</ng-option>
+            </ng-select>
+          </div>
+          <div class="col-lg-3">
+            <label>Online Order:</label>
+            <ng-select appendTo="body" [multiple]="false" [(ngModel)]="filterDto.isOnlineOrder" name="isOnlineOrder"
+              style="width: 100%;">
+              <ng-option [value]="true">True</ng-option>
+              <ng-option [value]="false">False</ng-option>
+            </ng-select>
+          </div>
+          <div class="col-md-3">
+            <div class="form-group">
+              <label>Carnival Period</label>
+              <div class="input-group">
+                <ng-select appendTo="body" [multiple]="false" [(ngModel)]="filterDto.carnivalPeriodId"
+                  name="carnivalPeriodId" style="width: 100%;">
+                  <ng-option *ngFor="let option of (carnivalPeriods$ | async)" [value]="option.id">
+                    {{option.name}} <span *ngIf="option.isDefault" style="color: green !important;">(Default)</span>
+                  </ng-option>
+                </ng-select>
+                <small>Leave it empty for active year</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-3">
+            <label>&nbsp;</label>
+            <div>
+              <button (click)="filter()" type="button" class="btn btn-sm btn-outline-brand btn-elevate">
+                <i class="flaticon-search"></i>
+                {{ 'BUTTON.SEARCH' | translate }}
+              </button>
+              <button (click)="clearFilter()" type="button" class="ml-2 btn btn-sm btn-secondary"><i
+                  class="fa fa-undo"></i>
+                {{ 'BUTTON.RESET' | translate }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </mat-expansion-panel>
+
+    </mat-accordion>
+  </div>
+
+  <div class="kt-portlet kt-portlet--mobile">
+    <div class="kt-portlet__body kt-portlet__body--fit">
+
+
+      <!-- begin:: Content Head -->
+      <div class="subheader">
+        <div class="left-section">
+          <h3 class="desc" *ngIf="selectedIds?.length == 0">{{ total }} {{ 'LABEL.TOTAL' | translate }}</h3>
+          <h3 class="desc" *ngIf="selectedIds?.length > 0">{{ selectedIds?.length }}
+            {{ 'LABEL.SELECTED' | translate }}: </h3>
+          <div class="loading" *ngIf="loadingData">
+            <div class="kt-spinner kt-spinner--right kt-spinner--lg kt-spinner--dark"> </div>
+          </div>
+          <button class="ml-5 btn btn-sm btn-label-brand btn-bold btn-icon-h" *ngIf="selectedIds?.length > 0"
+            (click)="downloadList()">
+            Download Selected
+          </button>
+        </div>
+        <div class="right-section">
+          <button class="btn btn-sm btn-label-brand btn-bold btn-icon-h" (click)="filter()">
+            Refresh
+          </button>
+        </div>
+      </div>
+      <!-- end:: Content Head -->
+
+      <div class="row">
+        <div class="col-md-12">
+
+          <div class="kt-widget4 mt-5 px-4">
+
+            <ng-container *ngIf="data; let res">
+              <ng-container *ngIf="res.length > 0; else emptyArr">
+                <ng-container
+                  *ngFor="let record of res | paginate: { id: 'server', itemsPerPage: perPage, currentPage: currentPage, totalItems: total }">
+    
+                  <div class="kt-widget4__item">
+    
+                    <div>
+                      <span>
+                        <label class="kt-checkbox kt-checkbox--single kt-checkbox--solid">
+                          <input type="checkbox" (change)="handleSelction($event, record)"
+                            [checked]="isSelected(record)">&nbsp;<span></span>
+                        </label>
+                      </span>
+                    </div>
+
+                    <div class="kt-widget4__pic kt-widget4__pic--pic">
+                      <img [src]="getIconForFileType(getFileExtFromURL(record?.deliveryNoteCopyUrl))" alt="">
+                    </div>
+                    <div class="kt-widget4__info">
+                      <a href="javascript:;"
+                        class="kt-widget4__username">{{ getFileNameFromURL(record?.deliveryNoteCopyUrl) }} </a>
+                    </div>
+                    <a href="javascript:;" (click)="reportService.DownloadFile(record?.deliveryNoteCopyUrl)"
+                      class="mr-4 btn btn-sm btn-label-brand btn-bold">Download</a>
+    
+                  </div>
+    
+                </ng-container>
+              </ng-container>
+              <ng-template #emptyArr>
+              <p class="px-5 pb-5">{{'LABEL.NO_DATA' | translate }}</p>
+              </ng-template>
+            </ng-container>
+
+          </div>
+
+        </div>
+
+        <div class="col-md-12">
+          <!-- Pagination -->
+          <div class="card-body py-3" style="padding-left: 30px;" *ngIf="total && total > 0">
+
+            <div class="row">
+              <div class="col-sm text-sm-left text-center pt-3">
+                <span class="text-muted" *ngIf="total">{{ 'LABEL.PAGE' | translate }} {{ currentPage }}
+                  {{ 'LABEL.OF' | translate }} {{ totalPages }}</span>
+              </div>
+              <div class="col-sm pt-3">
+                <ngb-pagination (pageChange)="getPage($event)" class="kt-pull-right" [collectionSize]="total"
+                  [(page)]="currentPage" [maxSize]="5" [rotate]="true" [boundaryLinks]="true">
+                </ngb-pagination>
+              </div>
+            </div>
+
+          </div>
+          <!-- / Pagination -->
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>

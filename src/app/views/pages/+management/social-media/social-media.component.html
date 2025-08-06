@@ -1,0 +1,269 @@
+<div class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+  <div class="kt-portlet kt-portlet--mobile">
+    <div class="kt-portlet__body kt-portlet__body--fit">
+
+      <!-- begin:: Content Head -->
+      <div class="subheader">
+        <div class="left-section">
+          <!-- <h3 class="title">Countries</h3> -->
+          <h3 class="desc" *ngIf="selectedIds?.length == 0">{{ total }} {{ 'LABEL.TOTAL' | translate }}</h3>
+          <h3 class="desc" *ngIf="selectedIds?.length > 0">{{ selectedIds?.length }} {{ 'LABEL.SELECTED' | translate }}:
+          </h3>
+          <div *ngIf="selectedIds?.length == 0"
+            class="kt-input-icon kt-input-icon--right kt-subheader__search ml-5 search">
+            <input type="text" class="form-control form-control-sm" placeholder="{{ 'LABEL.SEARCH' | translate }}"
+              [(ngModel)]="filterDto.name" (keyup.enter)="filter()">
+            <span (click)="filter()" class="kt-input-icon__icon kt-input-icon__icon--right"
+              style="line-height: 2.5; cursor: pointer;">
+              <i class="flaticon2-search-1"></i>
+            </span>
+          </div>
+          <div class="loading" *ngIf="loadingData">
+            <div class="kt-spinner kt-spinner--right kt-spinner--lg kt-spinner--dark"> </div>
+          </div>
+          <!-- <button class="ml-5 btn btn-sm btn-label-danger btn-bold btn-icon-h" *ngIf="selectedIds?.length > 0"
+            (click)="singleDeletion = false; open(deleteModal, {centered: true, size: 'sm', backdrop: 'static', keyboard: false});">
+            {{ 'BUTTON.DELETE_ALL' | translate }}
+          </button> -->
+        </div>
+        <div class="right-section">
+          <button *ngxPermissionsOnly="['SuperAdmin', 'LocalAdmin']" class="btn btn-sm btn-label-primary btn-bold btn-icon-h"
+            (click)="openModalInCreateMode(true); open(objectModal, {backdrop: 'static', keyboard: false});">
+            {{ 'BUTTON.ADD_NEW' | translate }}
+          </button>
+        </div>
+      </div>
+      <!-- end:: Content Head -->
+      <div class="kt-datatable kt-datatable--default kt-datatable--brand kt-datatable--loaded">
+        <table class="kt-datatable__table">
+
+          <thead class="kt-datatable__head">
+            <tr class="kt-datatable__row" style="left: 0px;">
+              <th class="kt-datatable__cell--center kt-datatable__cell kt-datatable__cell--check">
+                <span style="width: 20px;">
+                  <label class="kt-checkbox kt-checkbox--single kt-checkbox--all kt-checkbox--solid">
+                    <input type="checkbox" (change)="toogleCheckAll($event)" [checked]="checkAll"><span></span>&nbsp;
+                  </label>
+                </span>
+              </th>
+              <th class="kt-datatable__cell kt-datatable__cell--sort"
+                [ngClass]="filterDto?.SortProperty=='name' ? 'kt-datatable__cell--sorted' : ''"
+                (click)="setSort('name')">
+                <span style="width: 150px;">
+                  Name
+                  <i *ngIf="filterDto?.SortProperty=='name'"
+                    [ngClass]="'flaticon2-arrow-' + (!filterDto?.IsAscending ? 'down' : 'up')"></i>
+                </span>
+              </th>
+              <th class="kt-datatable__cell">
+                <span style="width: 150px;">
+                  URL
+                </span>
+              </th>
+              <th class="kt-datatable__cell kt-datatable__cell--sort"
+              [ngClass]="filterDto?.SortProperty=='isActive' ? 'kt-datatable__cell--sorted' : ''"
+              (click)="setSort('isActive')">
+              <span style="width: 80px;">
+                Active
+                <i *ngIf="filterDto?.SortProperty=='isActive'"
+                  [ngClass]="'flaticon2-arrow-' + (!filterDto?.IsAscending ? 'down' : 'up')"></i>
+              </span>
+            </th>
+              <th class="kt-datatable__cell">
+                <span style="width: 80px;">{{ 'INPUT.ACTIONS' | translate }}</span>
+              </th>
+            </tr>
+          </thead>
+
+          <tbody class="kt-datatable__body">
+
+            <ng-container *ngIf="data; let res">
+              <ng-container *ngIf="res.length > 0; else emptyArr">
+
+                <ng-container
+                  *ngFor="let record of res | paginate: { id: 'server', itemsPerPage: perPage, currentPage: currentPage, totalItems: total }">
+                  <tr class="kt-datatable__row" style="left: 0px;">
+                    <td class="kt-datatable__cell--center kt-datatable__cell kt-datatable__cell--check">
+                      <span style="width: 20px;">
+                        <label class="kt-checkbox kt-checkbox--single kt-checkbox--solid">
+                          <input type="checkbox" (change)="handleSelction($event, record)"
+                            [checked]="isSelected(record)">&nbsp;<span></span>
+                        </label>
+                      </span>
+                    </td>
+
+                    <td class="kt-datatable__cell">
+                      <span style="width: 150px;">{{ record.name }}</span>
+                    </td>
+
+                    <td class="kt-datatable__cell">
+                      <span style="width: 150px;">{{ record.url }}</span>
+                    </td>
+
+                    <td class="kt-datatable__cell">
+                      <span style="width: 80px;">
+                        <span class="btn btn-bold btn-sm btn-font-sm btn-label-success"
+                          *ngIf="record.isActive">Active</span>
+                        <span class="btn btn-bold btn-sm btn-font-sm btn-label-danger"
+                          *ngIf="!record.isActive">Disabled</span>
+                      </span>
+                    </td>
+
+                    <td class="kt-datatable__cell">
+                      <span style="width: 80px; overflow: visible;">
+                        <div ngbDropdown [placement]="'bottom-right'" class="dropdown">
+                          <a ngbDropdownToggle href="javascript:;"
+                            class="dropdown-toggle btn btn-sm btn-clean btn-icon btn-icon-md">
+                            <i class="flaticon-more-1"></i>
+                          </a>
+                          <div ngbDropdownMenu class="dropdown-menu dropdown-menu-fit">
+                            <ul class="kt-nav">
+                              <li class="kt-nav__item">
+                                <a href="javascript:;" class="kt-nav__link"
+                                  (click)="openModalInCreateMode(false, record); open(objectModal, {backdrop: 'static', keyboard: false});">
+                                  <i class="kt-nav__link-icon flaticon2-pen"></i>
+                                  <span class="kt-nav__link-text">{{ 'BUTTON.UPDATE' | translate }}</span>
+                                </a>
+                              </li>
+                              <!-- <li class="kt-nav__item">
+                                <a href="javascript:;" class="kt-nav__link"
+                                  (click)="singleDeletion = true; clickedRecordId = record.id; open(deleteModal, {centered: true, size: 'sm', backdrop: 'static', keyboard: false});">
+                                  <i class="kt-nav__link-icon flaticon-delete"></i>
+                                  <span class="kt-nav__link-text">{{ 'BUTTON.DELETE' | translate }}</span>
+                                </a>
+                              </li> -->
+                            </ul>
+                          </div>
+                        </div>
+
+                      </span>
+                    </td>
+
+                  </tr>
+                </ng-container>
+
+              </ng-container>
+
+              <ng-template #emptyArr>
+                <tr>
+                  <td style="padding: 20px;">{{'LABEL.NO_DATA' | translate }}</td>
+                </tr>
+              </ng-template>
+            </ng-container>
+
+          </tbody>
+
+        </table>
+
+        <!-- Pagination -->
+        <div class="card-body py-3" style="padding-left: 30px;" *ngIf="total && total > 0">
+
+          <div class="row">
+            <div class="col-sm text-sm-left text-center pt-3">
+              <span class="text-muted" *ngIf="total">{{ 'LABEL.PAGE' | translate }} {{ currentPage }}
+                {{ 'LABEL.OF' | translate }} {{ totalPages }}</span>
+            </div>
+            <div class="col-sm pt-3">
+              <ngb-pagination (pageChange)="getPage($event)" class="kt-pull-right" [collectionSize]="total"
+                [(page)]="currentPage" [maxSize]="5" [rotate]="true" [boundaryLinks]="true">
+              </ngb-pagination>
+            </div>
+          </div>
+
+        </div>
+        <!-- / Pagination -->
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+
+
+<!-- Create and update Modal template -->
+<ng-template #objectModal let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h5 class="modal-title">
+      {{ isUpdate ? 'Update Social Media' : 'Create Social Media' }}
+    </h5>
+    <button type="button" class="close" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body modal-new">
+
+    <form [formGroup]="objectForm">
+
+      <div class="form-row">
+        <label class="form-label">Name <span *ngIf="validator('name')" style="color: red;">*</span></label>
+        <input type="text" class="form-control"
+          [ngClass]="'is-' + (objectForm.controls['name'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')"
+          placeholder="name" formControlName="name">
+        <small class="invalid-feedback" *ngIf="isControlHasError('name','required')">
+          {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+        </small>
+        <small class="invalid-feedback" *ngIf="isControlHasError('name','maxlength')">
+          {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 100
+        </small>
+      </div>
+
+      <div class="form-row mt-3">
+        <label class="form-label">Url <span *ngIf="validator('url')" style="color: red;">*</span></label>
+        <input type="text" class="form-control"
+          [ngClass]="'is-' + (objectForm.controls['url'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')"
+          placeholder="http://www.xyz.com" formControlName="url">
+        <small>ex: http://www.xyz.com</small>
+        <small class="invalid-feedback" *ngIf="isControlHasError('url','required')">
+          {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+        </small>
+      </div>
+
+      <div class="form-row mt-3">
+        <label class="form-label">Active</label>
+        <div class="input-group">
+          <span class="kt-switch">
+            <label>
+              <input type="checkbox" formControlName="isActive">
+              <span></span>
+            </label>
+          </span>
+        </div>
+      </div>
+
+    </form>
+    
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary"
+      (click)="c('Close click')">{{ 'BUTTON.CANCEL' | translate }}</button>
+    <button [disabled]="loading" type="button" class="btn btn-primary"
+      [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+      (click)="submitForm()">{{ isUpdate ? 'Update Social Media' : 'Create Social Media' }}
+    </button>
+  </div>
+</ng-template>
+
+
+<!-- Delete Modal template -->
+<ng-template #deleteModal let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title">Delete Social Media</h4>
+    <button type="button" class="close" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body modal-new">
+    
+    <h3>{{ 'LABEL.ARE_YOU_SURE' | translate }}</h3>
+    <p class="text-muted">{{ 'LABEL.DELETE_MODAL_BODY' | translate }}</p>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-sm btn-secondary"
+      (click)="c('Close click')">{{ 'BUTTON.NO_CANCEL' | translate }}</button>
+    <button type="button" class="btn btn-sm btn-danger" [disabled]="loading"
+      [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+      (click)="delete()">{{ 'BUTTON.YES_DELETE' | translate }}</button>
+  </div>
+</ng-template>

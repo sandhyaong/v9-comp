@@ -1,0 +1,93 @@
+<div *ngIf="!confirming">
+	<div class="kt-grid kt-grid--ver kt-grid--root" *ngIf="!redirectTo2Fa">
+		<div class="kt-grid kt-grid--hor kt-grid--root  kt-login kt-login--v3 kt-login--signin" id="kt_login">
+			<div class="kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor" style="background-image: url(./assets/media//bg/bg-3.jpg);overflow-y: auto;">
+				<div class="kt-grid__item kt-grid__item--fluid kt-login__wrapper">
+					<div class="kt-login__container">
+	
+						<div class="kt-login__logo">
+							<a href="javascript:;">
+								<img src="./assets/img/logo2.png" style="width: 180px">
+							</a>
+						</div>
+	
+						<div class="kt-login__signin">
+							<div class="kt-login__head">
+								<h3 class="kt-login__title">Sign In To Your Account</h3>
+							</div>
+							
+							<kt-auth-notice></kt-auth-notice>
+							<form class="kt-form" [formGroup]="loginForm" (ngSubmit)="submit()">
+								<div class="input-group">
+									<input 
+										class="form-control" 
+										type="text" 
+										placeholder="{{ 'INPUT.EMAIL' | translate }}"
+										name="email" 
+										autocomplete="off"
+										formControlName="email"
+										[ngClass]="'is-' + (loginForm.controls['email'].invalid && (loginForm.dirty || loginForm.touched) ? 'invalid' : '')">
+										<small class="invalid-feedback" *ngIf="isControlHasError('email','required')">
+											{{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+										</small>
+										<small class="invalid-feedback" *ngIf="isControlHasError('email','email')">
+											{{ 'VALIDATION.INVALID_FIELD' | translate }}
+										</small>
+										<small class="invalid-feedback" *ngIf="isControlHasError('email','minLength')">
+											{{ 'VALIDATION.MIN_LENGTH_FIELD' | translate }} 3
+										</small>
+										<small class="invalid-feedback" *ngIf="isControlHasError('email','maxLength')">
+											{{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 320
+										</small>
+								</div>
+								<div class="input-group">
+									<input 
+										class="form-control" 
+										type="password" 
+										placeholder="{{ 'INPUT.PASSWORD' | translate }}"
+										name="password"
+										formControlName="password"
+										[ngClass]="'is-' + (loginForm.controls['password'].invalid && (loginForm.dirty || loginForm.touched) ? 'invalid' : '')">
+										<small class="invalid-feedback" *ngIf="isControlHasError('password','required')">
+											{{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+										</small>
+										<small class="invalid-feedback" *ngIf="isControlHasError('password','minLength')">
+											{{ 'VALIDATION.MIN_LENGTH_FIELD' | translate }} 3
+										</small>
+										<small class="invalid-feedback" *ngIf="isControlHasError('password','maxLength')">
+											{{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 320
+										</small>
+								</div>
+								<div class="row kt-login__extra">
+									<div class="col kt-align-right">
+										<a href="javascript:;" routerLink="/auth/forgot-password" id="kt_login_forgot" class="kt-login__link">Forget Password ?</a>
+									</div>
+								</div>
+								<div class="kt-login__actions">
+									<button 
+										id="kt_login_signin_submit"
+										type="submit"
+										class="btn btn-brand btn-elevate kt-login__btn-primary"
+										[disabled]="loading"
+										[ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}">Sign In</button>
+								</div>
+							</form>
+						</div>
+	
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+	<ng-container *ngIf="redirectTo2Fa">
+		<kt-two-factor-auth 
+			[email]="email" 
+			[password]="password" 
+			[callingCode]="callingCode" 
+			[phoneNumber]="phoneNumber"
+			[use2FaWithEmail]="use2FaWithEmail"></kt-two-factor-auth>
+	</ng-container>
+</div>
+
+<app-loading-spinner *ngIf="confirming"></app-loading-spinner>

@@ -1,0 +1,258 @@
+<div class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+  <div class="kt-portlet kt-portlet--mobile">
+    <div class="kt-portlet__body kt-portlet__body--fit" style="padding: 50px;">
+      <app-loading-spinner *ngIf="loadingProduct"></app-loading-spinner>
+      
+      <div class="row" *ngIf="!loadingProduct">
+        <div class="col-xl-12">
+          <div class="kt-section__body">
+      
+            <form [formGroup]="objectForm">
+      
+              <div class="kt-heading kt-heading--md">Main info</div>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Product Name <span *ngIf="validator('name')" style="color: red;">*</span></label>
+                    <input
+                      class="form-control" 
+                      type="text"
+                      formControlName="name"
+                      [ngClass]="'is-' + (objectForm.controls['name'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                      <small class="invalid-feedback" *ngIf="isControlHasError('name','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                      <small class="invalid-feedback" *ngIf="isControlHasError('name','maxlength')">
+                        {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 100
+                      </small>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Price <span *ngIf="validator('price')" style="color: red;">*</span></label>
+                    <div class="input-group">
+                      <div class="input-group-prepend"><span class="input-group-text">$</span></div>
+                      <input 
+                        type="number"
+                        oninput="validity.valid||(value='');" step="0.0001" min="0" 
+                        class="form-control" 
+                        placeholder="0.00"
+                        formControlName="price"
+                        [ngClass]="'is-' + (objectForm.controls['price'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                      <small class="invalid-feedback" *ngIf="isControlHasError('price','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Gender <span *ngIf="validator('gender')" style="color: red;">*</span></label>
+                    <div class="kt-radio-inline">
+                      <label class="kt-radio kt-radio--brand">
+                        <input type="radio" formControlName="gender" value="Male"> Male
+                        <span></span>
+                      </label>
+                      <label class="kt-radio kt-radio--brand">
+                        <input type="radio" formControlName="gender" value="Female"> Female
+                        <span></span>
+                      </label>
+                      <label class="kt-radio kt-radio--brand" *ngIf="objectForm.value.isMerchanidise">
+                        <input type="radio" formControlName="gender" value="Unisex"> Unisex
+                        <span></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Color <span *ngIf="validator('colorId')" style="color: red;">*</span></label>
+                    <div class="input-group">
+                      <ng-select [multiple]="false" formControlName="colorId" style="width: 100%;">
+                        <ng-option *ngFor="let option of (colors$ | async)" [value]="option.id">
+                          {{option.name}}
+                        </ng-option>
+
+                        <ng-template ng-footer-tmp>
+                          <button style="float: right; margin-bottom: 5px;" (click)="open(colorModal, {backdrop: 'static', keyboard: false})" class="btn btn-sm btn-secondary">+ Add New</button>
+                        </ng-template>
+
+                      </ng-select>
+                      <small class="invalid-feedback" *ngIf="isControlHasError('colorId','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Type <span *ngIf="validator('productTypeId')" style="color: red;">*</span></label>
+                    <div class="input-group">
+                      <ng-select [multiple]="false" formControlName="productTypeId" style="width: 100%;">
+                        <ng-option *ngFor="let option of productTypes" [value]="option.id">
+                          {{option.name}}
+                        </ng-option>
+
+                        <ng-template ng-footer-tmp>
+                          <button style="float: right; margin-bottom: 5px;" (click)="open(productTypeModal, {backdrop: 'static', keyboard: false})" class="btn btn-sm btn-secondary">+ Add New</button>
+                        </ng-template>
+
+                      </ng-select>
+                      <small class="invalid-feedback" *ngIf="isControlHasError('productTypeId','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <label>Size <span *ngIf="validator('sizeIds')" style="color: red;">*</span></label>
+                    <div class="input-group">
+                      <ng-select [multiple]="true" formControlName="sizeIds" style="width: 100%;">
+                        <ng-option *ngFor="let option of (sizes$ | async)" [value]="option.id">
+                          {{option.name + ' | '+ option.vendorSizeName}}
+                        </ng-option>
+                      </ng-select>
+                      <small class="invalid-feedback" *ngIf="isControlHasError('sizeIds','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label>Add Vat <span *ngIf="validator('vatInclusion')" style="color: red;">*</span></label>
+                    <div class="kt-radio-inline">
+                      <label class="kt-radio kt-radio--brand">
+                        <input type="radio" formControlName="vatInclusion" [value]="true"> Yes
+                        <span></span>
+                      </label>
+                      <label class="kt-radio kt-radio--brand">
+                        <input type="radio" formControlName="vatInclusion" [value]="false"> No
+                        <span></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label>Is Merchanidise <span *ngIf="validator('isMerchanidise')" style="color: red;">*</span></label>
+                    <div class="kt-radio-inline">
+                      <label class="kt-radio kt-radio--info">
+                        <input type="radio" formControlName="isMerchanidise" [value]="true"> Yes
+                        <span></span>
+                      </label>
+                      <label class="kt-radio kt-radio--brand">
+                        <input type="radio" formControlName="isMerchanidise" [value]="false"> No
+                        <span></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label>Active</label>
+                    <div class="input-group">
+                      <span class="kt-switch">
+                        <label>
+                          <input type="checkbox" formControlName="isActive">
+                          <span></span>
+                        </label>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <label>Description</label>
+                    <ejs-richtexteditor id="iframeRTE" [(value)]="productDto.description" [toolbarSettings]="tools"></ejs-richtexteditor>
+                  </div>
+                </div>
+              </div>
+
+              <div class="kt-heading kt-heading--md">Product Images</div>
+              <div class="row">
+                <div class="col-md-12">
+              
+                  <div class="custom-file">
+                    <input type="file" class="custom-file-input" id="customFile" multiple (change)="saveFilesToVariable($event)" accept="image/*">
+                    <label class="custom-file-label selected" for="customFile"></label>
+                  </div>
+              
+                  <perfect-scrollbar style="max-height: 280px;" [config]="config">
+                    <div class="kt-widget4 mt-5">
+          
+                      <ng-container *ngFor="let file of productDto.productAttachmentDtos; let i = index">
+            
+                        <div class="kt-widget4__item" *ngIf="!file.isDeleted">
+            
+                          <div class="kt-widget4__pic kt-widget4__pic--pic">
+                            <img [src]="getIconForFileType(file.extensionFormat)" alt="">
+                          </div>
+                          <div class="kt-widget4__info">
+                            <a href="javascript:;" class="kt-widget4__username">{{ file.attachmentName }} </a>
+                            <p class="kt-widget4__text">
+                              {{ getReadableFileSize(file.attachmentSize) }}
+                            </p>
+                          </div>
+                          <a href="javascript:;" (click)="removeFile(file)" class="mr-4 btn btn-sm btn-label-brand btn-bold">Remove</a>
+                        </div>
+            
+                      </ng-container>
+          
+                    </div>
+                  </perfect-scrollbar>
+                  
+                </div>
+              </div>
+
+              <!--begin: Form Actions -->
+              <div class="kt-portlet__foot mt-3">
+                <div class="kt-form__actions pt-4">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <button [disabled]="loading" type="button" class="btn btn-brand"
+                        [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+                        (click)="submitForm()">
+                        <span *ngIf="!isUpdate">Add product</span>
+                        <span *ngIf="isUpdate">Update product</span>
+                      </button>&nbsp;
+                      <button [disabled]="loading" routerLink="/operation/products" type="button"
+                        class="btn btn-secondary">
+                        {{ 'BUTTON.CANCEL' | translate }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!--end: Form Actions -->
+      
+            </form>
+      
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<ng-template #productTypeModal let-c="close" let-d="dismiss">
+  <kt-lookup-modal
+    [lookupName]="'ProductType'"
+    (notify)="onProductTypeNotify($event)"></kt-lookup-modal>
+</ng-template>
+
+<ng-template #colorModal let-c="close" let-d="dismiss">
+  <kt-lookup-modal
+    [lookupName]="'Color'"
+    (notify)="onColorNotify($event)"></kt-lookup-modal>
+</ng-template>

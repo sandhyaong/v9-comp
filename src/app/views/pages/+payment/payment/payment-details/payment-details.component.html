@@ -1,0 +1,145 @@
+<app-loading-spinner *ngIf="loadingData"></app-loading-spinner>
+
+<div *ngIf="!loadingData" class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+
+  <div class="kt-portlet kt-portlet--mobile">
+
+    <div class="kt-portlet__head">
+      <div class="kt-portlet__head-label">
+        <h3 class="kt-portlet__head-title">
+          Payment 
+          <span style="color: #3F51B5; margin-left: 20px;">{{ formatPrice(payment?.amount, payment?.currency) }}</span> 
+          <span class="ml-3 btn btn-bold btn-sm btn-font-sm btn-label-success" *ngIf="payment?.status == 'succeeded'">{{ payment?.status }}</span>
+          <span class="ml-3 btn btn-bold btn-sm btn-font-sm btn-label-danger" *ngIf="payment?.status != 'succeeded'">{{ payment?.status }}</span>
+        </h3>
+      </div>
+      <div class="kt-portlet__head-toolbar">
+        <button type="button" (click)="reportService.DownloadFile(payment?.receiptUrl)" class="btn btn-secondary mr-2"><i class="flaticon2-download-2"></i> Export PDF</button>
+      </div>
+    </div>
+
+    <div class="kt-portlet__body kt-portlet__body--fit" style="background: #f7fafc;">
+
+      <div class="row">
+
+        <div class="col-md-3 block">
+          <h4 class="key">Date</h4>
+          <h4 class="value">{{ formatDateTime(payment?.created) }}</h4>
+        </div>
+        <div class="col-md-3 block">
+          <h4 class="key">Customer</h4>
+          <h4 class="value">
+            <div class="kt-user-card-v2">
+              <div class="kt-user-card-v2__pic">
+                <img alt="photo" *ngIf="payment?.customerLogoPath" [src]="payment?.customerLogoPath" style="width: 20px !important; height: 20px !important;">
+                <ngx-avatar size="20" *ngIf="!payment?.customerLogoPath" name="{{payment?.customerName}}"></ngx-avatar>
+              </div>
+              <div class="kt-user-card-v2__details">
+                <a class="kt-user-card-v2__name" href="javascript:;">{{ payment?.customerName }}</a>
+              </div>
+            </div>
+          </h4>
+        </div>
+        <div class="col-md-3 block">
+          <h4 class="key">Payment method</h4>
+          <h4 class="value">•••• {{ payment?.last4 }}</h4>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="kt-portlet kt-portlet--mobile">
+
+    <div class="kt-portlet__head">
+      <div class="kt-portlet__head-label">
+        <h3 class="kt-portlet__head-title">
+          Payment details
+        </h3>
+      </div>
+      <div class="kt-portlet__head-toolbar">
+      </div>
+    </div>
+
+    <div class="kt-portlet__body kt-portlet__body--fit" style="background: #f7fafc;">
+
+      <div class="row">
+
+        <div class="col-md-6">
+          <div class="row row-block">
+            <div class="col-md-6 key">Amount</div>
+            <div class="col-md-6 value">{{ formatPrice(payment?.amount, payment?.currency) }}</div>
+
+            <div class="col-md-6 key">Fee</div>
+            <div class="col-md-6 value">{{ formatPrice(payment?.applicationFeeAmount) || '0' }}</div>
+
+            <div class="col-md-6 key">Status</div>
+            <div class="col-md-6 value">{{ payment?.status }}</div>
+
+            <div class="col-md-6 key">Description</div>
+            <div class="col-md-6 value">{{ payment?.description }}</div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="kt-portlet kt-portlet--mobile">
+
+    <div class="kt-portlet__head">
+      <div class="kt-portlet__head-label">
+        <h3 class="kt-portlet__head-title">
+          Payment method
+        </h3>
+      </div>
+      <div class="kt-portlet__head-toolbar">
+      </div>
+    </div>
+
+    <div class="kt-portlet__body kt-portlet__body--fit" style="background: #f7fafc;">
+
+      <div class="row">
+
+        <div class="col-md-6">
+          <div class="row row-block">
+            <div class="col-md-6 key">Number</div>
+            <div class="col-md-6 value">•••• {{ payment?.last4 }}</div>
+
+            <div class="col-md-6 key">Fingerprint</div>
+            <div class="col-md-6 value">{{ payment?.fingerprint  || '-' }}</div>
+
+            <div class="col-md-6 key">Expires</div>
+            <div class="col-md-6 value">{{ payment?.expMonth+' / '+ payment?.expYear }}</div>
+
+            <div class="col-md-6 key">Type</div>
+            <div class="col-md-6 value">{{ payment?.brand }}</div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="row row-block">
+
+            <div class="col-md-6 key">Postal code</div>
+            <div class="col-md-6 value">{{ payment?.postalCode || '-' }}</div>
+
+            <div class="col-md-6 key">Origin</div>
+            <div class="col-md-6 value">{{ payment?.country  || '-' }}</div>
+
+            <div class="col-md-6 key">CVC check</div>
+            <div class="col-md-6 value">{{ payment?.cvcCheck || '-' }}</div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+  
+</div>
+  

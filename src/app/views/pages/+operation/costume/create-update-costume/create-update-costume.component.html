@@ -1,0 +1,284 @@
+<div class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+  <div class="kt-portlet kt-portlet--mobile">
+    <div class="kt-portlet__body kt-portlet__body--fit" style="padding: 50px;">
+      <app-loading-spinner *ngIf="loadingCostume"></app-loading-spinner>
+      
+      <div class="row" *ngIf="!loadingCostume">
+        <div class="col-xl-12">
+          <div class="kt-section__body">
+      
+            <form [formGroup]="objectForm">
+      
+              <div class="kt-heading kt-heading--md">Main info</div>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Costume Name <span *ngIf="validator('name')" style="color: red;">*</span></label>
+                    <input
+                      class="form-control" 
+                      type="text"
+                      formControlName="name"
+                      [ngClass]="'is-' + (objectForm.controls['name'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                      <small class="invalid-feedback" *ngIf="isControlHasError('name','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                      <small class="invalid-feedback" *ngIf="isControlHasError('name','maxlength')">
+                        {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 100
+                      </small>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Price <span *ngIf="validator('price')" style="color: red;">*</span></label>
+                    <div class="input-group">
+                      <div class="input-group-prepend"><span class="input-group-text">$</span></div>
+                      <input 
+                        type="number"
+                        oninput="validity.valid||(value='');" step="0.0001" min="0" 
+                        class="form-control" 
+                        placeholder="0.00"
+                        formControlName="price"
+                        [ngClass]="'is-' + (objectForm.controls['price'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                      <small class="invalid-feedback" *ngIf="isControlHasError('price','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <label>URL <span *ngIf="validator('url')" style="color: red;">*</span></label>
+                    <input
+                      class="form-control" 
+                      type="text"
+                      formControlName="url"
+                      [ngClass]="'is-' + (objectForm.controls['url'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                      <small class="invalid-feedback" *ngIf="isControlHasError('url','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                  </div>
+                </div>
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <label>Gender <span *ngIf="validator('gender')" style="color: red;">*</span></label>
+                    <div class="kt-radio-inline">
+                      <label class="kt-radio kt-radio--brand">
+                        <input type="radio" formControlName="gender" value="Male"> Male
+                        <span></span>
+                      </label>
+                      <label class="kt-radio kt-radio--brand">
+                        <input type="radio" formControlName="gender" value="Female"> Female
+                        <span></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label>Section <span *ngIf="validator('sectionId')" style="color: red;">*</span></label>
+                    <div class="input-group">
+                      <ng-select [multiple]="false" formControlName="sectionId" style="width: 100%;">
+                        <ng-option *ngFor="let option of sections" [value]="option.id">
+                          {{option.name}}
+                        </ng-option>
+                      </ng-select>
+                      <small class="invalid-feedback" *ngIf="isControlHasError('sectionId','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group" *ngIf="objectForm.value.gender == 'Female'">
+                    <label>Line Type <span *ngIf="validator('lineType')" style="color: red;">*</span></label>
+                    <div class="input-group">
+                      <ng-select [multiple]="false" formControlName="lineType" style="width: 100%;">
+                        <ng-option [value]="'FrontLine'">
+                          Front Line
+                        </ng-option>
+                        <ng-option [value]="'UltraFrontLine'">
+                          Character
+                        </ng-option>
+                        <ng-option [value]="'BackLine'">
+                          Back Line
+                        </ng-option>
+                      </ng-select>
+                      <small class="invalid-feedback" *ngIf="isControlHasError('lineType','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label>Show Price <span *ngIf="validator('showPrice')" style="color: red;">*</span></label>
+                    <div class="kt-radio-inline">
+                      <label class="kt-radio kt-radio--brand">
+                        <input type="radio" formControlName="showPrice" [value]="true"> Yes
+                        <span></span>
+                      </label>
+                      <label class="kt-radio kt-radio--brand">
+                        <input type="radio" formControlName="showPrice" [value]="false"> No
+                        <span></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label>Apply Min Payment <span *ngIf="validator('applyMinPayment')" style="color: red;">*</span></label>
+                    <div class="kt-radio-inline">
+                      <label class="kt-radio kt-radio--info">
+                        <input type="radio" formControlName="applyMinPayment" [value]="true"> Yes
+                        <span></span>
+                      </label>
+                      <label class="kt-radio kt-radio--brand">
+                        <input type="radio" formControlName="applyMinPayment" [value]="false"> No
+                        <span></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-4" *ngIf="objectForm.value.applyMinPayment">
+                  <div class="form-group">
+                    <label>Min Payment Value <span *ngIf="validator('minPaymentValue')" style="color: red;">*</span></label>
+                    <div class="input-group input-group-sm">
+                      <div class="input-group-prepend"><span class="input-group-text">$</span></div>
+                      <input 
+                        type="number"
+                        oninput="validity.valid||(value='');" step="0.0001" min="0" 
+                        class="form-control form-control-sm" 
+                        placeholder="0.00"
+                        formControlName="minPaymentValue"
+                        [ngClass]="'is-' + (objectForm.controls['minPaymentValue'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                      <small class="invalid-feedback" *ngIf="isControlHasError('minPaymentValue','required')">
+                        {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                      </small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label>Add Vat <span *ngIf="validator('vatInclusion')" style="color: red;">*</span></label>
+                    <div class="kt-radio-inline">
+                      <label class="kt-radio kt-radio--brand">
+                        <input type="radio" formControlName="vatInclusion" [value]="true"> Yes
+                        <span></span>
+                      </label>
+                      <label class="kt-radio kt-radio--brand">
+                        <input type="radio" formControlName="vatInclusion" [value]="false"> No
+                        <span></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label>Active</label>
+                    <div class="input-group">
+                      <span class="kt-switch">
+                        <label>
+                          <input type="checkbox" formControlName="isActive">
+                          <span></span>
+                        </label>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label>Out Of Stock</label>
+                    <div class="input-group">
+                      <span class="kt-switch">
+                        <label>
+                          <input type="checkbox" formControlName="outOfStock">
+                          <span></span>
+                        </label>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <label>Description</label>
+                    <ejs-richtexteditor id="iframeRTE" [(value)]="costumeDto.description" [toolbarSettings]="tools"></ejs-richtexteditor>
+                  </div>
+                </div>
+              </div>
+
+              <div class="kt-heading kt-heading--md">Costume Images</div>
+              <div class="row">
+                <div class="col-md-12">
+              
+                  <div class="custom-file">
+                    <input type="file" class="custom-file-input" id="customFile" multiple (change)="saveFilesToVariable($event)" accept="image/*">
+                    <label class="custom-file-label selected" for="customFile"></label>
+                  </div>
+              
+                  <perfect-scrollbar style="max-height: 280px;" [config]="config">
+                    <div class="kt-widget4 mt-5">
+          
+                      <ng-container *ngFor="let file of costumeDto.costumeAttachmentDtos; let i = index">
+            
+                        <div class="kt-widget4__item" *ngIf="!file.isDeleted">
+            
+                          <div class="kt-widget4__pic kt-widget4__pic--pic">
+                            <img [src]="getIconForFileType(file.extensionFormat)" alt="">
+                          </div>
+                          <div class="kt-widget4__info">
+                            <a href="javascript:;" class="kt-widget4__username">{{ file.attachmentName }} </a>
+                            <p class="kt-widget4__text">
+                              {{ getReadableFileSize(file.attachmentSize) }}
+                            </p>
+                          </div>
+                          <a href="javascript:;" (click)="removeFile(file)" class="mr-4 btn btn-sm btn-label-brand btn-bold">Remove</a>
+                        </div>
+            
+                      </ng-container>
+          
+                    </div>
+                  </perfect-scrollbar>
+                  
+                </div>
+              </div>
+
+              <!--Products-->
+              <kt-costume-product></kt-costume-product>
+
+              <!--begin: Form Actions -->
+              <div class="kt-portlet__foot mt-3">
+                <div class="kt-form__actions pt-4">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <button [disabled]="loading" type="button" class="btn btn-brand"
+                        [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+                        (click)="submitForm()">
+                        <span *ngIf="!isUpdate">Add costume</span>
+                        <span *ngIf="isUpdate">Update costume</span>
+                      </button>&nbsp;
+                      <button [disabled]="loading" routerLink="/operation/costumes" type="button"
+                        class="btn btn-secondary">
+                        {{ 'BUTTON.CANCEL' | translate }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <!--end: Form Actions -->
+      
+            </form>
+      
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

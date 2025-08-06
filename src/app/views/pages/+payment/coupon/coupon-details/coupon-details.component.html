@@ -1,0 +1,147 @@
+<app-loading-spinner *ngIf="loadingData"></app-loading-spinner>
+
+<div *ngIf="!loadingData" class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+
+  <div class="kt-portlet kt-portlet--mobile">
+
+    <div class="kt-portlet__head">
+      <div class="kt-portlet__head-label">
+        <h3 class="kt-portlet__head-title">
+          Coupon 
+          <span class="ml-3 btn btn-bold btn-sm btn-font-sm btn-label-success" *ngIf="coupon?.valid">Valid</span>
+          <span class="ml-3 btn btn-bold btn-sm btn-font-sm btn-label-danger" *ngIf="!coupon?.valid">Not Valid</span>
+        </h3>
+      </div>
+      <div class="kt-portlet__head-toolbar">
+        <!-- <button type="button" (click)="reportService.DownloadFile(coupon?.receiptUrl)" class="btn btn-secondary mr-2"><i class="flaticon2-download-2"></i> Export PDF</button> -->
+      </div>
+    </div>
+
+    <div class="kt-portlet__body kt-portlet__body--fit" style="background: #f7fafc;">
+
+      <div class="row">
+
+        <div class="col-md-3 block">
+          <h4 class="key">Terms</h4>
+          <h4 class="value" *ngIf="coupon?.percentOff">{{ coupon?.percentOff+'% off' }}</h4>
+          <h4 class="value" *ngIf="coupon?.amountOff">{{ coupon?.amountOff/100 +' ' + coupon?.currency?.toUpperCase() }} off</h4>
+        </div>
+        <div class="col-md-3 block">
+          <h4 class="key">Usage</h4>
+          <h4 class="value">
+              {{ coupon?.timesRedeemed || '0' }} <span *ngIf="coupon?.maxRedemptions">/{{coupon?.maxRedemptions || '0'}}</span>
+          </h4>
+        </div>
+        <div class="col-md-3 block" *ngIf="coupon?.redeemBy">
+          <h4 class="key">Expires on</h4>
+          <h4 class="value">{{ formatDateTime(coupon?.redeemBy) }}</h4>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="kt-portlet kt-portlet--mobile">
+
+    <div class="kt-portlet__head">
+      <div class="kt-portlet__head-label">
+        <h3 class="kt-portlet__head-title">
+          Details
+        </h3>
+      </div>
+      <div class="kt-portlet__head-toolbar">
+      </div>
+    </div>
+
+    <div class="kt-portlet__body kt-portlet__body--fit" style="background: #f7fafc;">
+
+      <div class="row">
+
+        <div class="col-md-6">
+          <div class="row row-block">
+            <div class="col-md-6 key">ID</div>
+            <div class="col-md-6 value">{{ couponId }}</div>
+
+            <div class="col-md-6 key">Name</div>
+            <div class="col-md-6 value">{{ coupon?.name }}</div>
+
+            <div class="col-md-6 key">Created</div>
+            <div class="col-md-6 value">{{ formatDateTime(coupon?.created) }}</div>
+
+            <div class="col-md-6 key">Users that can use</div>
+            <div class="col-md-6 value">{{ coupon?.forAllActiveUsers ? 'All active users' : 'Only specific users' }}</div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="row row-block">
+            <div class="col-md-6 key">Valid</div>
+            <div class="col-md-6 value">{{ coupon?.valid }}</div>
+
+            <div class="col-md-6 key" *ngIf="coupon?.percentOff">Percentage discount</div>
+            <div class="col-md-6 value" *ngIf="coupon?.percentOff">{{ coupon?.percentOff+'%' }}</div>
+
+            <div class="col-md-6 key" *ngIf="coupon?.amountOff">Fixed amount discount</div>
+            <div class="col-md-6 value" *ngIf="coupon?.amountOff">{{ coupon?.amountOff/100 +' ' + coupon?.currency?.toUpperCase() }} off</div>
+
+            <div class="col-md-6 key">Duration</div>
+            <div class="col-md-6 value">{{ coupon?.duration }}</div>
+
+            <div class="col-md-6 key" *ngIf="coupon?.max_redemptions">Maximum redemptions</div>
+            <div class="col-md-6 value" *ngIf="coupon?.max_redemptions">{{ coupon?.max_redemptions }}</div>
+
+            <div class="col-md-6 key" *ngIf="coupon?.redeemBy">Expires on</div>
+            <div class="col-md-6 value" *ngIf="coupon?.redeemBy">{{ formatDateTime(coupon?.redeemBy) }}</div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+  
+  <div class="kt-portlet kt-portlet--mobile" *ngIf="!coupon?.forAllActiveUsers">
+
+    <div class="kt-portlet__head">
+      <div class="kt-portlet__head-label">
+        <h3 class="kt-portlet__head-title">
+          Users who can use this coupon
+        </h3>
+      </div>
+      <div class="kt-portlet__head-toolbar">
+      </div>
+    </div>
+
+    <div class="kt-portlet__body kt-portlet__body--fit" style="background: #f7fafc;">
+
+      <kt-coupon-customers [couponId]="couponId"></kt-coupon-customers>
+
+    </div>
+
+  </div>
+
+  <!-- <div class="kt-portlet kt-portlet--mobile">
+
+    <div class="kt-portlet__head">
+      <div class="kt-portlet__head-label">
+        <h3 class="kt-portlet__head-title">
+          Active redemptions
+        </h3>
+      </div>
+      <div class="kt-portlet__head-toolbar">
+      </div>
+    </div>
+
+    <div class="kt-portlet__body kt-portlet__body--fit">
+
+      <kt-coupon-customers [couponId]="couponId"></kt-coupon-customers>
+
+    </div>
+
+  </div> -->
+
+</div>
+  

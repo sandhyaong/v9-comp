@@ -1,0 +1,50 @@
+@import "../../../assets/css/demo1/pages/wizard/wizard-3.css";
+.kt-wizard-v3 .kt-wizard-v3__nav .kt-wizard-v3__nav-items .kt-wizard-v3__nav-item {
+  flex: 0 0 33.333% !important;
+}
+.kt-wizard-v3 .kt-wizard-v3__wrapper .kt-form {
+  width: 100% !important;
+}
+
+.take-note {
+  text-align: left;
+  padding-left: 100px;
+  padding-right: 100px;
+
+  i {
+    font-size: large;
+  }
+}
+
+.th, .td {
+  min-width: 142px;
+}
+
+.not-mapped {
+  background: #f44336eb;
+  color: white;
+}
+
+select.form-control-sm {
+  height: calc(1.5em + 1rem + 0px) !important;
+}
+
+
+
+/* loading */
+.kt-spinner.kt-spinner--lg {
+  margin: auto !important;
+  display: inline-block !important;
+  margin-bottom: 58px !important;
+}
+.kt-spinner.kt-spinner--lg:before {
+  width: 60px !important;
+  height: 60px !important;
+  left: -35px !important;
+  right: auto !important;
+}
+
+
+.form-control-sm {
+  width: -webkit-fill-available;
+}

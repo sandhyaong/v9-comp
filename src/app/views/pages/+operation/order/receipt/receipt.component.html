@@ -1,0 +1,201 @@
+<div class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+  <app-loading-spinner *ngIf="loadingReceipt"></app-loading-spinner>
+  <div class="kt-portlet" *ngIf="!loadingReceipt">
+
+    <div id="print-section" style="height: unset;" class="kt-portlet__body kt-portlet__body--fit" *ngIf="!error; else noPayment">
+      <div class="kt-invoice-2">
+        <div class="kt-invoice__head">
+          <div class="kt-invoice__container">
+            <div class="kt-invoice__brand">
+              <h1 class="kt-invoice__title">SALES RECEIPT</h1>
+              <div href="javascript:;" class="kt-invoice__logo">
+                <a href="javascript:;"><img style="width: 150px;" src="../../../../../../assets/img/logo.png"></a>
+                <span class="kt-invoice__desc">
+                  <span>(758) 724-9432</span>
+                  <span>info@just4funcarnival.com</span>
+                  <span>TIN: 1437545</span>
+                </span>
+              </div>
+            </div>
+            <div class="kt-invoice__items">
+              <div class="kt-invoice__item" *ngIf="type == 'payment'">
+                <span class="kt-invoice__subtitle">RECEIPT</span>
+                <span class="kt-invoice__text">#{{ receiptDto?.receiptNo || '-' }}</span>
+              </div>
+              <div class="kt-invoice__item">
+                <span class="kt-invoice__subtitle">REVELER</span>
+                <span class="kt-invoice__text">{{ receiptDto?.revellerName || '-' }}</span>
+              </div>
+              <div class="kt-invoice__item">
+                <span class="kt-invoice__subtitle">REVELER ID</span>
+                <span class="kt-invoice__text">{{ receiptDto?.revellerReferenceNumber || '-' }}</span>
+              </div>
+              <div class="kt-invoice__item">
+                <span class="kt-invoice__subtitle">REVELER SIZES</span>
+                <span class="kt-invoice__text">{{ receiptDto?.revellerSizes || '-' }}</span>
+              </div>
+              <div class="kt-invoice__item">
+                <span class="kt-invoice__subtitle">DATE</span>
+                <span class="kt-invoice__text">{{ formatDateTime(receiptDto?.createdOn) || '-' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="kt-invoice__body">
+          <div class="kt-invoice__container">
+            <div class="table-responsive">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>ITEM</th>
+                    <th>REVELLER</th>
+                    <th>TYPE</th>
+                    <th>QUANTITY</th>
+                    <th>AMOUNT</th>
+                  </tr>
+                </thead>
+                <tbody>
+
+                  <ng-container *ngFor="let record of grouped | keyvalue">
+                    <ng-container *ngFor="let costume of record.value">
+                      <tr *ngIf="costume.isCostume" style="background: aliceblue;">
+                        <td>{{ costume?.costumeName }}</td>
+                        <td>{{ costume?.revellerName }}</td>
+                        <td></td>
+                        <td>{{ costume.quantity || '0'}}</td>
+                        <td>{{ formatPrice(costume.amount) || '0' }}</td>
+                      </tr>
+                      <tr *ngIf="!costume.isCostume">
+                        <td class="product">{{ costume?.productName }}</td>
+                        <td class="product">{{ costume?.revellerName }}</td>
+                        <td class="product">{{ costume?.productType }}</td>
+                        <td class="product">{{ costume?.quantity || '0'}}</td>
+                        <td class="product">{{ formatPrice(costume?.amount) || '0'}}</td>
+                      </tr>
+                    </ng-container>
+                  </ng-container>
+
+                  <tr style="border-top: 1px solid #ebedf2 !important;">
+                    <td></td>
+                    <td></td>
+                    <td>SubTotal</td>
+                    <td>{{ formatPrice(receiptDto?.subTotal) }}</td>
+                  </tr>
+                  <tr>
+                    <td></td>
+                    <td></td>
+                    <td>Discount</td>
+                    <td>{{ formatPrice(receiptDto?.discountValue) }}</td>
+                  </tr>
+                  <tr>
+                    <td></td>
+                    <td></td>
+                    <td>Fees</td>
+                    <td>{{ formatPrice(receiptDto?.taxValue) }}</td>
+                  </tr>
+                  <tr>
+                    <td></td>
+                    <td></td>
+                    <td class="kt-font-danger kt-font-lg">Total</td>
+                    <td class="kt-font-danger kt-font-lg">{{ formatPrice(receiptDto?.total) }}</td>
+                  </tr>
+                  
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="kt-invoice__footer">
+          <div class="kt-invoice__container">
+            <h4 class="mb-4">PAYMENT DETAILS</h4>
+            <div class="table-responsive">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>DATE PAID</th>
+                    <th>TOTAL DUE</th>
+                    <th>TOTAL PAID</th>
+                    <th>RECEIPT#</th>
+                    <th>METHOD</th>
+                    <th>BALANCE</th>
+                    <th>AMOUNT</th>
+                  </tr>
+                </thead>
+                <tbody>
+
+                  <ng-container *ngIf="type == 'order'">
+                    <tr *ngFor="let record of receiptDto?.orderPaymentDtos">
+                      <td>{{ formatDateTime(record?.createdOn) || '-' }}</td>
+                      <td>{{ formatPrice(record.totalDue) || '0' }}</td>
+                      <td>{{ formatPrice(record.totalPaid) || '0' }}</td>
+                      <td>#{{ record?.receiptNo || '-' }}</td>
+                      <td>{{ paymentTypeEnum[record.paymentTypeId] }}</td>
+                      <td>{{ formatPrice(record.balance) || '0' }}</td>
+                      <td class="kt-font-danger">{{ formatPrice(record.amount) || '0'}}</td>
+                    </tr>
+                  </ng-container>
+
+                  <tr *ngIf="type == 'payment'">
+                    <td>{{ formatDateTime(receiptDto?.orderPaymentDto?.createdOn) || '-' }}</td>
+                    <td>{{ formatPrice(receiptDto?.orderPaymentDto?.totalDue) || '0' }}</td>
+                    <td>{{ formatPrice(receiptDto?.orderPaymentDto?.totalPaid) || '0' }}</td>
+                    <td>#{{ receiptDto?.orderPaymentDto?.receiptNo || '-' }}</td>
+                    <td>{{ paymentTypeEnum[receiptDto?.orderPaymentDto?.paymentTypeId] }}</td>
+                    <td>{{ formatPrice(receiptDto?.orderPaymentDto?.balance) || '0' }}</td>
+                    <td class="kt-font-danger">{{ formatPrice(receiptDto?.orderPaymentDto?.amount) || '0'}}</td>
+                  </tr>
+
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="kt-invoice__actions">
+          <div class="kt-invoice__container">
+            <button type="button" class="btn btn-label-brand btn-bold" onclick="window.print();">Download Receipt</button>
+            <button type="button" class="btn btn-brand btn-bold" (click)="open(emailModal, {backdrop: 'static', keyboard: false});">Email Client</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noPayment>
+      <p class="text-center" style="font-size: large; padding: 20px;">{{ error }}</p>
+    </ng-template>
+
+  </div>
+</div>
+
+
+
+
+
+<!-- Create and update Modal template -->
+<ng-template #emailModal let-c="close" let-d="dismiss">
+  <form #f="ngForm">
+    <div class="modal-header">
+      <h5 class="modal-title">
+       Send Email
+      </h5>
+      <button type="button" class="close" aria-label="Close" (click)="d('Cross click')">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="modal-body modal-new">
+  
+      <div class="form-row">
+        <label class="form-label">Email <span style="color: red;">*</span></label>
+        <input type="email" class="form-control" [(ngModel)]="email"  name="email" required email placeholder="email">
+      </div>
+      
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary"
+        (click)="c('Close click')">{{ 'BUTTON.CANCEL' | translate }}</button>
+      <button [disabled]="loading || !f.valid" type="button" class="btn btn-primary"
+        [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+      (click)="htmltoPDF()"> Send Email
+      </button>
+    </div>
+  </form>
+</ng-template>

@@ -1,0 +1,15 @@
+th span {
+  font-weight: 500 !important;
+  color: black;
+  font-size: 14px;
+}
+
+tr.summary {
+  background: #f7f7f8;
+  td {
+    span {
+      font-weight: 500;
+      color: black;
+    }
+  }
+}

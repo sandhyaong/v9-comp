@@ -1,0 +1,69 @@
+<div class="row">
+	<div class="col-xl-12">
+		<div class="row row-full-height">
+
+			<div class="col-sm-12 col-md-12 col-lg-6">
+				<kt-portlet [class]="'kt-portlet--height-fluid-full kt-portlet--border-bottom-brand'">
+					<kt-portlet-body [class]="'kt-portlet__body--fluid'">
+						<div class="kt-widget26">
+							<div class="kt-widget26__content">
+								<span class="kt-widget26__number">{{ cardNumbers?.revellersCount || 0 }}</span>
+								<span class="kt-widget26__desc">Registered Revellers</span>
+							</div>
+						</div>
+					</kt-portlet-body>
+				</kt-portlet>
+			</div>
+
+			<div class="col-sm-12 col-md-12 col-lg-6">
+				<kt-portlet [class]="'kt-portlet--height-fluid-full kt-portlet--border-bottom-brand'">
+					<kt-portlet-body [class]="'kt-portlet__body--fluid'">
+						<div class="kt-widget26">
+							<div class="kt-widget26__content">
+								<span class="kt-widget26__number">{{ (cardNumbers?.sectionCoverage?.toFixed(0)) + '%'}}</span>
+								<span class="kt-widget26__desc">Section Coverage</span>
+							</div>
+						</div>
+					</kt-portlet-body>
+				</kt-portlet>
+			</div>
+
+		</div>
+	</div>
+	<!-- <div class="col-xl-6">
+		<kt-daily-orders-costs></kt-daily-orders-costs>
+	</div> -->
+</div>
+
+
+<!-- <kt-portlet>
+	<kt-portlet-body [class]="'kt-portlet__body--fit'">
+		<kt-daily-orders></kt-daily-orders>
+	</kt-portlet-body>
+</kt-portlet> -->
+
+
+<div class="row">
+	<div class="col-xl-12">
+		<kt-portlet [class]="'kt-portlet--height-fluid'" *ngIf="trendingCostumes">
+			<kt-portlet-header [title]="'Trending Costumes - Top 20'">
+			</kt-portlet-header>
+			<kt-portlet-body>
+				<kt-widget4 [data]="trendingCostumes">
+					<ng-template #actionTemplate let-item="item">
+						<span class="kt-widget4__number" [ngClass]="formatInt(item.count)">{{ formatInt(item.count) }} Views</span>
+					</ng-template>
+				</kt-widget4>
+			</kt-portlet-body>
+		</kt-portlet>
+	</div>
+	<!-- <div class="col-xl-6">
+		<kt-best-selling></kt-best-selling>
+	</div> -->
+</div>
+
+<div class="row">
+	<div class="col-xl-12">
+		<kt-sections-stats></kt-sections-stats>
+	</div>
+</div>

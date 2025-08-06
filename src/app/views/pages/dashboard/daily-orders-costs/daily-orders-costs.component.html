@@ -1,0 +1,26 @@
+<kt-portlet [class]="'kt-portlet--height-fluid'">
+  <kt-portlet-header [title]="'Daily Orders Costs'">
+  </kt-portlet-header>
+  <kt-portlet-body>
+
+    <app-loading-spinner *ngIf="loadingData"></app-loading-spinner>
+    <div class="kt-widget12">
+      <div class="kt-widget12__content" *ngIf="!loadingData">
+        <div class="kt-widget12__item">
+          <div class="kt-widget12__info">
+            <span class="kt-widget12__desc">Total Costs of Current Year</span>
+            <span class="kt-widget12__value">{{ formatPrice(serverRes?.sumOfCurrent) || 0}}</span>
+          </div>
+          <div class="kt-widget12__info">
+            <span class="kt-widget12__desc">Total Costs of Previous Year</span>
+            <span class="kt-widget12__value">{{ formatPrice(serverRes?.sumOfPrevious) || 0}}</span>
+          </div>
+        </div>
+      </div>
+      <div class="kt-widget12__chart" style="height:250px;">
+        <canvas id="chart2"  width="683" height="312"></canvas>
+      </div>
+    </div>
+
+  </kt-portlet-body>
+</kt-portlet>

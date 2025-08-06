@@ -1,0 +1,165 @@
+<div class="kt-portlet" *ngIf="!passwordVerified">
+  <div class="kt-portlet__body">
+    <div class="row mb-4">
+      <div class="col-md-12">
+        <form [formGroup]="verifyPassForm" (ngSubmit)="verifyUserPassword(verifyPassForm.value)">
+    
+          <div class="form-row">
+    
+            <div class="col-md-2"></div>
+            <div class="form-group col-md-6">
+              <label class="form-label">Please enter the password to proceed</label>
+              <input formControlName="password" name="text" type="password" class="form-control"
+                placeholder="Password"
+                [ngClass]="'is-' + (verifyPassForm.controls['password'].invalid && (verifyPassForm.dirty || verifyPassForm.touched) ? 'invalid' : '')">
+              <small class="invalid-feedback"
+                *ngIf="(verifyPassForm.controls['password'].errors?.required && (verifyPassForm.dirty || verifyPassForm.touched))">
+                Password is reqired.
+              </small>
+            </div>
+    
+            <div class="form-group col-md-2">
+              <button type="submit" [disabled]="!verifyPassForm.valid"
+                class="btn btn-secondary" style="margin-top: 25px;">Ok
+              </button>
+            </div>
+    
+          </div>
+    
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<ng-container *ngIf="passwordVerified">
+
+  <app-loading-spinner *ngIf="loadingSetting"></app-loading-spinner>
+
+  <!---2FA-->
+  <div class="kt-portlet" *ngIf="!loadingSetting"> 
+  
+    <div class="kt-portlet__head">
+      <div class="kt-portlet__head-label">
+        <h3 class="kt-portlet__head-title" >
+          Two-Factor Authenticator 
+          <small> </small></h3>
+      </div>
+    </div>
+  
+    <div class="kt-portlet__body">
+  
+      <form [formGroup]="factorAuathForm" class="row">
+  
+        <div class="col-md-12">
+          <label class="">Use two-factor authentication</label>
+          <div class="input-group">
+            <div class="input-group">
+              <span class="kt-switch">
+                <label>
+                  <input type="checkbox" formControlName="allow2Fa">
+                  <span></span>
+                </label>
+              </span>
+            </div>
+          </div>
+        </div>
+      
+        <div class="col-md-12" *ngIf="factorAuathForm.value.allow2Fa">
+      
+          <div class="form-group mt-4">
+            <label>How Two-Factor Authentication Works</label>
+            <div class="kt-radio-list">
+              <label class="kt-radio kt-radio--brand">
+                <input type="radio" name="type" value="email" formControlName="type"> Through Email <small>We'll send a email with a login code</small>
+                <span></span>
+              </label>
+              <label class="kt-radio kt-radio--brand">
+                <input type="radio" name="type" value="sms" formControlName="type"> Through SMS <small>We'll send a text message with a login code</small>
+                <span></span>
+              </label>
+            </div>
+          </div>
+      
+        </div>
+  
+      </form>
+      
+    </div>
+  
+    <div class="kt-form kt-form--label-right">
+  
+      <div class="kt-portlet__foot">
+        <div class="kt-form__actions">
+          <div class="row">
+            <div class="col-lg-3 col-xl-3">
+            </div>
+            <div class="col-lg-9 col-xl-9">
+              <button 
+                type="button" 
+                class="btn btn-success"
+                [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+                [disabled]="loading"
+                (click)="update2FaSetting()">Update</button>&nbsp;
+              <button type="reset" class="btn btn-secondary" [disabled]="loading">{{ 'BUTTON.CANCEL' | translate }}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+  
+    </div>
+  
+  </div>
+  
+  <!---Recovery Codes-->
+  <div class="kt-portlet" *ngIf="!loadingSetting"> 
+  
+    <div class="kt-portlet__head">
+      <div class="kt-portlet__head-label">
+        <h3 class="kt-portlet__head-title" >
+          Recovery codes
+          <small> </small></h3>
+      </div>
+    </div>
+  
+    <div class="kt-portlet__body">
+  
+      <div class="row mb-4">
+      
+        <div class="col-md-12 mt-3">
+          <p>If you lose your recovery codes you can generate new ones, invalidating all previous codes.</p>
+          <p *ngIf="recoveryCodeDtos">
+            You have <span style="color: red; font-weight: bold">{{ recoveryCodeDtos.length }}</span> unused codes.
+            <a href="javascript:;" class="kt-widget__value kt-font-brand kt-font-bold" (click)="addNewRecoveryCodes()">generate new ones</a>
+          </p>
+        </div>
+      
+        <div class="col-md-12 mt-3" style="background: #fafafa;">
+          <div class="py-3">
+            <p>
+              Should you ever lose your phone or access to your one time password secret, each of these recovery
+              codes can be used one time each to regain access to your account. Please save them in a safe place, or
+              you will lose access to your account.
+            </p>
+      
+            <app-loading-spinner *ngIf="loadingCodes"></app-loading-spinner>
+
+            <ul class="mt-3" *ngIf="!loadingCodes">
+              <li *ngFor="let record of recoveryCodeDtos">{{ record.code }}</li>
+            </ul>
+
+            <div class="alert alert-outline-info fade show my-3" role="alert">
+              <strong>Note: We do not offer support for lost recovery codes</strong> 🚫
+            </div>
+      
+          </div>
+        </div>
+      
+      </div>
+      
+    </div>
+  
+  </div>
+
+</ng-container>

@@ -1,0 +1,314 @@
+<div class="kt-container  kt-container--fluid  kt-grid__item kt-grid__item--fluid">
+  <div class="kt-portlet kt-portlet--mobile">
+
+    <div class="kt-portlet__head">
+      <div class="kt-portlet__head-label">
+        <h3 class="kt-portlet__head-title">
+          Create a coupon
+          <br>
+          <small style="padding-left: 0;">
+            Coupons can be used to discount invoices, subscriptions, or entire customer accounts.
+          </small>
+        </h3>
+      </div>
+      <div class="kt-portlet__head-toolbar">
+      </div>
+    </div>
+
+    <div class="kt-portlet__body kt-portlet__body--fit" style="padding: 50px;">
+
+      <div class="kt-grid__item kt-grid__item--fluid">
+
+        <form class="kt-form" id="kt_apps_projects_add_form">
+
+          <!--begin: Form Wizard Step 1-->
+          <div class="kt-wizard-v1__content">
+            <div class="kt-section kt-section--first">
+              <div class="kt-wizard-v1__form">
+                <div class="row">
+                  <div class="col-xl-12">
+                    <div class="kt-section__body">
+
+                      <form [formGroup]="objectForm">
+
+                        <div class="form-row">
+
+                          <div class="form-group col-md-6">
+                            <label class="form-label">Name</label>
+                            <input type="text" class="form-control"
+                              [ngClass]="'is-' + (objectForm.controls['name'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')"
+                              placeholder="name" formControlName="name">
+                            <small>
+                              This will appear on customers' receipts and invoices.
+                            </small>
+                            <small class="invalid-feedback" *ngIf="isControlHasError('name','required')">
+                              {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                            </small>
+                            <small class="invalid-feedback" *ngIf="isControlHasError('name','maxlength')">
+                              {{ 'VALIDATION.MAX_LENGTH_FIELD' | translate }} 30
+                            </small>
+                          </div>
+
+                        </div>
+
+                        <div class="form-row">
+                          <div class="col-md-8">
+                            <div class="form-group">
+                              <label>Type</label>
+                              <div class="kt-radio-list">
+                                <label class="kt-radio kt-radio--brand">
+                                  <input type="radio" formControlName="type" value="percentage"> Percentage discount
+                                  <span></span>
+                                </label>
+                                <label class="kt-radio kt-radio--brand">
+                                  <input type="radio" formControlName="type" value="fixedAmount"> Fixed amount discount
+                                  <span></span>
+                                </label>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="form-row" *ngIf="objectForm.value.type == 'percentage'">
+
+                          <div class="form-group col-md-6">
+                            <label class="form-label">Percentage off</label>
+                            <div class="input-group">
+                              <input type="number" class="form-control"
+                                [ngClass]="'is-' + (objectForm.controls['percentOff'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')"
+                                placeholder="" formControlName="percentOff" oninput="validity.valid||(value='');"
+                                step="0.001" min="0">
+                              <div class="input-group-append"><span class="input-group-text">%</span></div>
+                            </div>
+                            <small class="invalid-feedback" *ngIf="isControlHasError('percentOff','required')">
+                              {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                            </small>
+                          </div>
+
+                        </div>
+
+                        <div class="form-row" *ngIf="objectForm.value.type == 'fixedAmount'">
+
+                          <div class="form-group col-md-6">
+                            <label class="form-label">Currency</label>
+                            <ng-select [multiple]="false" formControlName="currency" style="width: 100%;">
+                              <ng-option *ngFor="let option of (currencies$ | async)" [value]="option.code">
+                                {{option.code +' - '+ option.name}}
+                              </ng-option>
+                            </ng-select>
+                          </div>
+
+                          <div class="form-group col-md-6">
+                            <label class="form-label">Discount amount</label>
+
+                            <div class="input-group">
+                              <div class="input-group-prepend">
+                                <span class="input-group-text" *ngIf="objectForm.value.currency == 'USD'">$</span>
+                                <span class="input-group-text"
+                                  *ngIf="objectForm.value.currency != 'USD'">{{ objectForm.value.currency }}</span>
+                              </div>
+                              <input class="form-control" type="number"
+                                [ngClass]="'is-' + (objectForm.controls['amountOff'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')"
+                                placeholder="0.00" formControlName="amountOff" oninput="validity.valid||(value='');"
+                                step="0.001" min="0">
+                              <small class="invalid-feedback" *ngIf="isControlHasError('amountOff','required')">
+                                {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                              </small>
+                            </div>
+
+                          </div>
+
+                        </div>
+
+                        <!--Duration-->
+                        <div class="form-row">
+
+                          <div class="form-group col-md-6">
+                            <label class="form-label">Duration</label>
+                            <ng-select [multiple]="false" formControlName="duration" style="width: 100%;">
+                              <ng-option *ngFor="let option of durations" [value]="option.value">
+                                {{option.name}}
+                              </ng-option>
+                            </ng-select>
+                          </div>
+
+                          <div class="form-group col-md-6" *ngIf="objectForm.value.duration == 'repeating'">
+                            <label class="form-label">Number of months</label>
+                            <div class="input-group">
+                              <input type="number" class="form-control"
+                                [ngClass]="'is-' + (objectForm.controls['durationInMonths'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')"
+                                placeholder="0" formControlName="durationInMonths" oninput="validity.valid||(value='');"
+                                step="1" min="0">
+                              <div class="input-group-append"><span class="input-group-text"
+                                  id="basic-addon2">months</span></div>
+                            </div>
+                          </div>
+
+                        </div>
+
+                        <!--Redemption limits-->
+                        <div class="form-row">
+
+                          <div class="col-md-12">
+                            <div class="form-group">
+                              <label>Redemption limits</label>
+                              <div class="kt-checkbox-list">
+                                <label class="kt-checkbox kt-checkbox--brand">
+                                  <input type="checkbox" formControlName="limitDateRage" name="type"> Limit the date
+                                  range when customers can redeem this coupon
+                                  <span></span>
+                                </label>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div class="col-md-4" *ngIf="objectForm.value.limitDateRage">
+                            <div class="form-group">
+                              <div class="input-group input-group-sm">
+                                <input class="form-control" [matDatepicker]="dp3" readonly
+                                  formControlName="redeemByDate"
+                                  [ngClass]="'is-' + (objectForm.controls['redeemByDate'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')">
+                                <div class="input-group-append">
+                                  <span class="input-group-text" style="height: calc(1.5em + 1.3rem + -2px);">
+                                    <mat-datepicker-toggle matSuffix [for]="dp3"></mat-datepicker-toggle>
+                                    <mat-datepicker #dp3 disabled="false"></mat-datepicker>
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div class="col-md-4" *ngIf="objectForm.value.limitDateRage">
+                            <div class="form-group">
+                              <div class="input-group input-group-sm">
+                                <input class="form-control" formControlName="redeemByTime" #timePicker
+                                  aria-label="12hr format" [ngxTimepicker]="default" readonly>
+                                <div class="input-group-append">
+                                  <span class="input-group-text" style="height: calc(1.5em + 1.3rem + -2px);">
+                                    <ngx-material-timepicker-toggle [for]="default"></ngx-material-timepicker-toggle>
+                                    <ngx-material-timepicker #default></ngx-material-timepicker>
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+
+                        </div>
+
+                        <!--limit Total Number-->
+                        <div class="form-row">
+
+                          <div class="col-md-12">
+                            <div class="form-group">
+                              <div class="kt-checkbox-list">
+                                <label class="kt-checkbox kt-checkbox--brand">
+                                  <input type="checkbox" formControlName="limitTotalNumber" name="type"> Limit the total
+                                  number of times this coupon can be redeemed
+                                  <span></span>
+                                </label>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div class="form-group col-md-6" *ngIf="objectForm.value.limitTotalNumber">
+                            <div class="input-group input-group-sm">
+                              <input type="number" class="form-control"
+                                [ngClass]="'is-' + (objectForm.controls['maxRedemptions'].invalid && (objectForm.dirty || objectForm.touched) ? 'invalid' : '')"
+                                placeholder="" formControlName="maxRedemptions" oninput="validity.valid||(value='');"
+                                step="1" min="0">
+                              <div class="input-group-append"><span class="input-group-text">time</span></div>
+                            </div>
+                            <small>
+                              This limit applies across customers so it won't prevent a single customer from redeeming
+                              multiple times.
+                            </small>
+                            <small class="invalid-feedback" *ngIf="isControlHasError('maxRedemptions','required')">
+                              {{ 'VALIDATION.REQUIRED_FIELD' | translate }}
+                            </small>
+                          </div>
+
+                        </div>
+
+                        <!--Customers-->
+                        <div class="form-row">
+
+                          <div class="col-md-12">
+                            <div class="form-group">
+                              <label>The users who can use this coupon</label>
+                              <div class="kt-checkbox-list">
+                                <label class="kt-checkbox kt-checkbox--brand">
+                                  <input type="checkbox" formControlName="forAllActiveUsers" name="type">
+                                  All active users can use this coupon
+                                  <span></span>
+                                </label>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div class="col-md-12" *ngIf="!objectForm.value.forAllActiveUsers">
+                            <div class="form-row">
+                              <label class="form-label">Users</label>
+                              <ng-select style="width: 100%;" [items]="users$ | async" [multiple]="true"
+                                bindLabel="name" bindValue="id" formControlName="customersIds">
+
+                                <ng-template ng-label-tmp let-item="item" let-clear="clear">
+                                  <span class="ng-value-label">
+                                    <img [src]="item.personalImagePath" *ngIf="item.personalImagePath" width="20px"
+                                      height="20px">
+                                    <ngx-avatar [style.display]="'inline-block'" size="20"
+                                      *ngIf="!item.personalImagePath" name="{{item.name}}">
+                                    </ngx-avatar>
+                                    {{item.name}}
+                                  </span>
+                                  <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+                                </ng-template>
+
+                                <ng-template ng-option-tmp let-item="item">
+                                  <img [src]="item.personalImagePath" *ngIf="item.personalImagePath" width="20px"
+                                    height="20px">
+                                  <ngx-avatar [style.display]="'inline-block'" size="20" *ngIf="!item.personalImagePath"
+                                    name="{{item.name}}"></ngx-avatar>
+                                  {{item.name}}
+                                </ng-template>
+                              </ng-select>
+                            </div>
+                          </div>
+
+                        </div>
+
+                      </form>
+
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!--end: Form Wizard Step 1-->
+
+          <!--begin: Form Actions -->
+          <div class="kt-portlet__foot">
+            <div class="kt-form__actions">
+              <div class="row">
+                <div class="col-xl-3"></div>
+                <div class="col-xl-6">
+                  <button [disabled]="loading" type="reset" class="btn btn-brand"
+                    [ngClass]="{'kt-spinner kt-spinner--right kt-spinner--md kt-spinner--light': loading}"
+                    (click)="submitForm()">Create coupon</button>&nbsp;
+                  <button [disabled]="loading" routerLink="/payment/coupons" type="button"
+                    class="btn btn-secondary">{{ 'BUTTON.CANCEL' | translate }}</button>
+                </div>
+                <div class="col-xl-3"></div>
+              </div>
+            </div>
+          </div>
+          <!--end: Form Actions -->
+
+        </form>
+
+      </div>
+
+    </div>
+  </div>
+</div>

@@ -1,0 +1,70 @@
+<app-loading-spinner *ngIf="loadingData"></app-loading-spinner>
+
+<ng-container *ngIf="!loadingData && data; let res">
+  <ng-container *ngIf="res.length > 0; else emptyArr">
+    <kt-portlet [class]="'kt-portlet--height-fluid'">
+      <kt-portlet-header [title]="'Sections'">
+      </kt-portlet-header>
+      <kt-portlet-body>
+
+        <div class="kt-widget5">
+          <ng-container
+            *ngFor="let item of res | paginate: { id: 'server', itemsPerPage: perPage, currentPage: currentPage, totalItems: total }">
+            <ng-container [ngTemplateOutlet]="itemTemplate" [ngTemplateOutletContext]="{item: item}"></ng-container>
+          </ng-container>
+        </div>
+
+        <ng-template #itemTemplate let-item="item">
+          <div class="kt-widget5__item">
+            <div class="kt-widget5__content">
+              <div class="kt-widget5__pic" *ngIf="item.sectionAttachmentDtos?.length > 0">
+                <img class="kt-widget7__img" [attr.src]="item.sectionAttachmentDtos[0]" alt="">
+              </div>
+              <div class="kt-widget5__section">
+                <a href="javascript:;" class="kt-widget5__title">{{item.name}}</a>
+                <!-- <p class="kt-widget5__desc">{{item.gender}}</p> -->
+                <div class="kt-widget5__info">
+                  <span>{{ item.gender }}s:</span><span class="kt-font-info ml-2">{{ item.numberOfCostumes }}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="kt-widget5__content">
+              <div class="kt-widget5__stats">
+                <span class="kt-widget5__number">{{ item.ordersPaidInFull }}</span>
+                <span class="kt-widget5__sales">Paid in Full</span>
+              </div>
+              <div class="kt-widget5__stats">
+                <span class="kt-widget5__number">{{ item.ordersPartiallyPaid }}</span>
+                <span class="kt-widget5__votes">Partially Paid </span>
+              </div>
+            </div>
+          </div>
+        </ng-template>
+
+      </kt-portlet-body>
+
+      <!-- Pagination -->
+      <div class="card-body py-3" style="padding-left: 30px;" *ngIf="total && total > 0">
+        <div class="row">
+          <div class="col-sm text-sm-left text-center pt-3">
+            <span class="text-muted" *ngIf="total">{{ 'LABEL.PAGE' | translate }} {{ currentPage }}
+              {{ 'LABEL.OF' | translate }} {{ totalPages }}</span>
+          </div>
+          <div class="col-sm pt-3">
+            <ngb-pagination (pageChange)="getPage($event)" class="kt-pull-right" [collectionSize]="total"
+              [(page)]="currentPage" [maxSize]="5" [rotate]="true" [boundaryLinks]="true">
+            </ngb-pagination>
+          </div>
+        </div>
+      </div>
+      <!-- / Pagination -->
+
+    </kt-portlet>
+  </ng-container>
+
+  <ng-template #emptyArr>
+    <p class="p-5">There is no sections to show yet.</p>
+  </ng-template>
+
+</ng-container>
